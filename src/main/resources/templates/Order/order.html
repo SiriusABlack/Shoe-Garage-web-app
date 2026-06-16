@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Checkout</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:linear-gradient(120deg,#f8fafc,#dbeafe);
+  color:#0f172a;
+  overflow-x:hidden;
+}
+
+/* CURSOR */
+.cursor{
+  width:18px;
+  height:18px;
+  background:rgba(59,130,246,0.5);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  z-index:999;
+  transition:0.15s;
+}
+
+/* HEADER */
+.header{
+  padding:25px 50px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo{
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  padding: 10px 20px;
+  border-radius: 8px;
+  display: inline;
+  font-size:24px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#2563eb,#9333ea);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+/* MAIN */
+.container{
+  display:grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap:40px;
+  padding:40px 60px;
+  align-items: start;
+}
+
+/* LEFT */
+.left{
+  width: 100%;
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+
+.summary-card {
+  position: sticky;
+  top: 40px; /* Matches container top padding for perfect parallel alignment */
+  width: 100%;
+ 
+  padding: 25px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  height: fit-content;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+
+/* GLASS CARD */
+.card{
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(15px);
+  border-radius:22px;
+  padding:25px;
+  box-shadow:0 10px 40px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-3px);
+}
+
+/* PRODUCT */
+.product{
+  display:flex;
+  gap:20px;
+  align-items:center;
+}
+
+.product img{
+  width:120px;
+  border-radius:18px;
+}
+
+.product-info h2{
+  margin-bottom:8px;
+}
+
+.price{
+  color:#2563eb;
+  font-weight:bold;
+}
+
+/* INPUTS */
+.input-group{
+  margin-top:15px;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:none;
+  background:#f1f5f9;
+  margin-top:8px;
+  outline:none;
+}
+
+/* PAYMENT */
+.payment-methods{
+  display:flex;
+  gap:15px;
+  margin-top:20px;
+}
+
+.pay{
+  flex:1;
+  padding:18px;
+  border-radius:16px;
+  background:#eff6ff;
+  cursor:pointer;
+  text-align:center;
+  transition:0.3s;
+  border:2px solid transparent;
+}
+
+.pay:hover{
+  transform:scale(1.03);
+}
+
+.pay.active{
+  border-color:#2563eb;
+  background:#dbeafe;
+}
+
+/* RIGHT SUMMARY */
+.summary-card h2 {
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.line{
+  display:flex;
+  justify-content:space-between;
+  margin:12px 0;
+}
+
+.total{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:20px;
+}
+
+/* BUTTON */
+.order-btn{
+  width:100%;
+  padding:16px;
+  margin-top:25px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(90deg,#2563eb,#9333ea);
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.order-btn:hover{
+  transform:scale(1.02);
+  box-shadow:0 10px 30px rgba(37,99,235,0.3);
+}
+
+/* DELIVERY ETA */
+.eta{
+  margin-top:12px;
+  color:#475569;
+  font-size:14px;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .container{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<div class="header">
+  <div class="logo">⚡ Garage</div>
+</div>
+
+<div class="container">
+
+  <!-- LEFT SIDE -->
+  <div class="left">
+
+   <!-- PRODUCT SECTION -->
+<div class="card">
+    <div class="product">
+        <!-- Placeholder for the product image -->
+        <img src="" alt="Loading product..." id="product-img" style="width:150px; height:auto;"> 
+        <div class="product-info">
+            <!-- Loading state text -->
+            <h2 id="product-name">Loading Product...</h2>
+            <div class="price" id="product-price">₹ --</div>
+            <div id="product-desc">Fetching details from the garage...</div>
+        </div>
+    </div>
+</div>
+
+ <!-- Product Details -->
+    <div class="card">
+      <h2>Product Detail</h2>
+
+      <div class="input-group">
+        <label for="sizeSelect">Select Size</label>
+        <select id="sizeSelect" onchange="onSizeChange()">
+          <option value="" selected disabled>Select size</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Quantity</label>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
+          <button type="button" class="qty-btn" onclick="decreaseQty()" style="width:44px; height:44px; border-radius:12px; border:none; background:#e2e8f0; cursor:pointer; font-size:20px;">-</button>
+          <span id="qtyValue" style="min-width:60px; text-align:center; font-weight:700; font-size:18px;">--</span>
+          <button type="button" class="qty-btn" onclick="increaseQty()" style="width:44px; height:44px; border-radius:12px; border:none; background:#e2e8f0; cursor:pointer; font-size:20px;">+</button>
+        </div>
+        <div class="eta" id="qtyHint">Select size to set quantity</div>
+      </div>
+
+
+    </div>
+
+
+
+    <!-- ADDRESS -->
+    <div class="card">
+      <h2>Delivery Address</h2>
+
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" placeholder="Enter name">
+      </div>
+
+      <div class="input-group">
+        <label>State</label>
+        <input type="text" placeholder="Enter name">
+      </div>
+
+      <div class="input-group">
+        <label>Address</label>
+        <input type="text" placeholder="Street address">
+      </div>
+
+      <div class="input-group">
+        <label>City</label>
+        <input type="text" placeholder="City">
+      </div>
+
+      <div class="input-group">
+        <label>Pincode</label>
+        <input type="text" id="pincode" placeholder="Pincode" oninput="estimateDelivery()">
+      </div>
+
+      <div class="eta" id="eta">
+        Enter pincode for delivery estimate
+      </div>
+    </div>
+
+    <!-- PAYMENT
+    <div class="card">
+      <h2>Payment Method</h2>
+
+      <div class="payment-methods">
+        <div class="pay active" onclick="selectPayment(this)">
+          💳 Card
+        </div>
+
+        <div class="pay" onclick="selectPayment(this)">
+          🏦 UPI
+        </div>
+
+        <div class="pay" onclick="selectPayment(this)">
+          💵 COD
+        </div>
+      </div>
+    </div>
+  </div> --></div>
+
+  <!-- RIGHT SUMMARY -->
+  <div class="summary-card">
+    <h2>Order Summary</h2>
+
+    <div class="line">
+      <span>Product</span>
+      <span id="summaryProductTotal">₹--</span>
+    </div>
+
+    <div class="line">
+      <span>Shipping</span>
+      <span id="summaryShipping">₹50</span>
+    </div>
+
+    <div class="line">
+      <span>Tax</span>
+      <span id="summaryTax">₹100</span>
+    </div>
+
+    <div class="line total">
+      <span>Total</span>
+      <span id="summaryTotal">₹--</span>
+    </div>
+
+
+    <button class="order-btn" onclick="placeOrder()">
+      Place Order
+    </button>
+  
+
+</div>
+
+<script>
+
+/* CURSOR */
+// Use relative URL so it works regardless of host/port
+const API = "/api";
+const cursor=document.getElementById("cursor");
+
+
+let mouseX=0,mouseY=0,currentX=0,currentY=0;
+
+document.addEventListener("mousemove",e=>{
+  mouseX=e.clientX;
+  mouseY=e.clientY;
+});
+
+function animateCursor(){
+  currentX+=(mouseX-currentX)*0.15;
+  currentY+=(mouseY-currentY)*0.15;
+
+  cursor.style.left=currentX+"px";
+  cursor.style.top=currentY+"px";
+
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+
+/* fetch products and populate UI */
+const urlParams = new URLSearchParams(window.location.search);
+const productId = urlParams.get('id');
+const presetSize = urlParams.get('size');
+const presetQtyRaw = urlParams.get('qty');
+
+// Wrap in an async function to use 'await'
+async function loadProductData() {
+    if (productId) {
+        try {
+            const res = await fetch(`${API}/shoes/${productId}`);
+
+            
+            if (!res.ok) {
+              const msg = await res.text().catch(()=>"");
+              throw new Error(`Product not found (status: ${res.status}) ${msg}`);
+            }
+
+            const shoe = await res.json();
+
+            // Update the HTML elements dynamically
+            document.getElementById('product-name').innerText = shoe.modelName || "";
+            const unitPrice = shoe.price ?? 0;
+            document.getElementById('product-price').innerText = `₹${unitPrice}`;
+            document.getElementById('product-img').src = (Array.isArray(shoe.imageUrls) && shoe.imageUrls.length > 0) ? shoe.imageUrls[0] : "";
+            document.getElementById('product-desc').innerText = shoe.description || "";
+
+            // Populate size dropdown from inventory map keys
+            const inv = shoe.inventory || {};
+            const sizes = Object.keys(inv);
+            const sizeSelect = document.getElementById('sizeSelect');
+            sizeSelect.innerHTML = '<option value="" selected disabled>Select size</option>';
+            sizes.forEach(s => {
+              const opt = document.createElement('option');
+              opt.value = s;
+              opt.textContent = s;
+              sizeSelect.appendChild(opt);
+            });
+
+            // Save for qty generation
+            window.__shoeUnitPrice = unitPrice;
+            window.__shoeInventory = inv;
+
+            // Reset qty + summary
+            window.__maxQty = 0;
+            window.__qty = 0;
+            const qtyValueEl = document.getElementById('qtyValue');
+            if(qtyValueEl) qtyValueEl.textContent = '--';
+            const qtyHintEl = document.getElementById('qtyHint');
+            if(qtyHintEl) qtyHintEl.textContent = 'Select size to set quantity';
+
+            updateSummary();
+
+            if (presetSize && sizes.includes(presetSize)) {
+              sizeSelect.value = presetSize;
+              onSizeChange();
+              const pq = presetQtyRaw != null ? parseInt(presetQtyRaw, 10) : NaN;
+              if (!isNaN(pq) && pq > 0 && window.__maxQty > 0) {
+                setQty(Math.min(pq, window.__maxQty));
+              }
+            }
+
+        } catch (error) {
+            console.error("Error fetching product:", error);
+document.getElementById('product-name').innerText = "Product Unavailable";
+            document.getElementById('product-price').innerText = "₹ --";
+            document.getElementById('product-desc').innerText = "Could not load product details";
+        }
+    } else {
+        console.error("No product ID found in URL");
+    }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  // Call the function
+loadProductData();
+});
+
+
+
+/* PAYMENT SELECT */
+function selectPayment(el){
+  document.querySelectorAll(".pay").forEach(p=>{
+    p.classList.remove("active");
+  });
+
+  el.classList.add("active");
+}
+
+function onSizeChange(){
+  const size = document.getElementById('sizeSelect').value;
+
+  if(!size){
+    window.__maxQty = 0;
+    window.__qty = 0;
+    const qtyValueEl = document.getElementById('qtyValue');
+    if(qtyValueEl) qtyValueEl.textContent = '--';
+    const qtyHintEl = document.getElementById('qtyHint');
+    if(qtyHintEl) qtyHintEl.textContent = 'Select size to set quantity';
+    updateSummary();
+    return;
+  }
+
+  const inv = window.__shoeInventory || {};
+  const available = inv[size] ?? 0;
+  window.__maxQty = available;
+
+  window.__qty = available > 0 ? 1 : 0;
+  const qtyValueEl = document.getElementById('qtyValue');
+  if(qtyValueEl) qtyValueEl.textContent = window.__qty > 0 ? String(window.__qty) : '--';
+
+  const qtyHintEl = document.getElementById('qtyHint');
+  if(qtyHintEl) qtyHintEl.textContent = available > 0 ? 'Use + / - to choose quantity' : 'Out of stock for this size';
+
+  updateSummary();
+}
+
+function setQty(nextQty){
+  const maxQty = window.__maxQty ?? 0;
+  if(!maxQty || maxQty <= 0){
+    window.__qty = 0;
+  } else {
+    const clamped = Math.max(1, Math.min(maxQty, nextQty));
+    window.__qty = clamped;
+  }
+
+  const qtyValueEl = document.getElementById('qtyValue');
+  if(qtyValueEl) qtyValueEl.textContent = window.__qty > 0 ? String(window.__qty) : '--';
+  updateSummary();
+}
+
+function increaseQty(){
+  const maxQty = window.__maxQty ?? 0;
+  if(maxQty <= 0) return;
+  const cur = window.__qty ?? 0;
+  if(cur <= 0) return setQty(1);
+  if(cur < maxQty) setQty(cur + 1);
+}
+
+function decreaseQty(){
+  const maxQty = window.__maxQty ?? 0;
+  if(maxQty <= 0) return;
+  const cur = window.__qty ?? 0;
+  if(cur <= 1) return setQty(1);
+  setQty(cur - 1);
+}
+
+
+function updateSummary(){
+  const size = document.getElementById('sizeSelect').value;
+  const qty = window.__qty ?? 0;
+
+  const unitPrice = window.__shoeUnitPrice ?? 0;
+  const productTotalEl = document.getElementById('summaryProductTotal');
+  const totalEl = document.getElementById('summaryTotal');
+
+  const shipping = 199;
+  const tax = 299;
+
+  if(!size || !qty || qty <= 0){
+    productTotalEl.textContent = '₹--';
+    totalEl.textContent = '₹--';
+    document.getElementById('summaryShipping').textContent = '₹' + shipping;
+    document.getElementById('summaryTax').textContent = '₹' + tax;
+    return;
+  }
+
+  const productTotal = unitPrice * qty;
+  productTotalEl.textContent = '₹' + productTotal;
+
+  const total = productTotal + shipping + tax;
+  totalEl.textContent = '₹' + total;
+
+  document.getElementById('summaryShipping').textContent = '₹' + shipping;
+  document.getElementById('summaryTax').textContent = '₹' + tax;
+}
+
+
+/* DELIVERY ESTIMATION */
+function estimateDelivery(){
+  const pin=document.getElementById("pincode").value;
+  const eta=document.getElementById("eta");
+
+  if(pin.length>=6){
+    const days=Math.floor(Math.random()*4)+2;
+    eta.innerHTML=
+      "🚚 Estimated delivery in "+days+" days";
+  }
+}
+
+// keep summary updated when size changes (qty is handled by stepper)
+document.addEventListener('DOMContentLoaded', () => {
+  const sizeSelect = document.getElementById('sizeSelect');
+  if(sizeSelect){
+    sizeSelect.addEventListener('change', onSizeChange);
+  }
+});
+
+
+/* PLACE ORDER */
+async function placeOrder(){
+
+  const size = document.getElementById('sizeSelect').value;
+  const qty = window.__qty ?? 0;
+
+  const paymentMethod = document.querySelector('.pay.active')?.textContent?.trim()?.toUpperCase() || 'CARD';
+
+  if(!size){
+    return alert('Select size');
+  }
+  if(!qty || qty <= 0){
+    return alert('Select valid quantity');
+  }
+
+  const url = new URL(API + '/orders/checkout', window.location.origin);
+  url.searchParams.set('productId', productId);
+  url.searchParams.set('size', size);
+  url.searchParams.set('qty', qty);
+  url.searchParams.set('paymentMethod', paymentMethod.includes('UPI') ? 'UPI' : (paymentMethod.includes('COD') ? 'COD' : 'CARD'));
+
+  const res = await fetch(url.toString(), { method: 'POST', credentials: 'same-origin' });
+  let created;
+  try {
+    created = await res.json();
+  } catch (_) {
+    created = null;
+  }
+  if(!res.ok){
+    const msg = (created && created.error) ? created.error : (await res.text().catch(()=>"" ));
+    alert('Order failed: ' + msg);
+    return;
+  }
+
+  window.location.href = '/orders/processing?orderId=' + created.orderId;
+}
+</script>
+
+</body>
+</html>

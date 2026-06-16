@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Luminous Cart</title>
+
+<link rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  overflow-x:hidden;
+  min-height:100vh;
+
+  color:#0f172a;
+
+  background:
+  linear-gradient(
+  135deg,
+  #ffffff 0%,
+  #ecfeff 25%,
+  #dbeafe 55%,
+  #f5f3ff 100%);
+}
+
+/* ================= BACKGROUND AURA ================= */
+
+.aura{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(120px);
+  z-index:-1;
+  animation:float 12s infinite alternate;
+}
+
+.aura1{
+  width:420px;
+  height:420px;
+  background:#38bdf8;
+  opacity:0.35;
+  top:-120px;
+  left:-100px;
+}
+
+.aura2{
+  width:420px;
+  height:420px;
+  background:#c084fc;
+  opacity:0.28;
+  right:-120px;
+  bottom:-120px;
+}
+
+.aura3{
+  width:320px;
+  height:320px;
+  background:#67e8f9;
+  opacity:0.25;
+  top:40%;
+  left:40%;
+}
+
+@keyframes float{
+
+  from{
+    transform:
+    translateY(-25px)
+    translateX(-20px);
+  }
+
+  to{
+    transform:
+    translateY(35px)
+    translateX(25px);
+  }
+}
+
+/* ================= CURSOR ================= */
+
+.cursor{
+  width:18px;
+  height:18px;
+
+  border-radius:50%;
+
+  position:fixed;
+
+  background:#2563eb;
+
+  pointer-events:none;
+
+  z-index:9999;
+
+  transform:translate(-50%,-50%);
+
+  mix-blend-mode:multiply;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+  width:100%;
+
+  padding:28px 70px;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  background:
+  rgba(255,255,255,0.45);
+
+  backdrop-filter:blur(20px);
+
+  border-bottom:
+  1px solid rgba(255,255,255,0.7);
+
+  box-shadow:
+  0 10px 40px rgba(37,99,235,0.06);
+}
+
+.logo{
+  font-size:38px;
+  font-weight:800;
+
+  background:
+  linear-gradient(
+  90deg,
+  #0ea5e9,
+  #8b5cf6);
+
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.nav-right{
+  display:flex;
+  gap:18px;
+}
+
+.nav-btn{
+  width:54px;
+  height:54px;
+
+  border:none;
+  border-radius:50%;
+
+  cursor:pointer;
+
+  font-size:18px;
+
+  background:
+  rgba(255,255,255,0.75);
+
+  color:#2563eb;
+
+  transition:0.35s;
+
+  box-shadow:
+  0 12px 25px rgba(37,99,235,0.08);
+}
+
+.nav-btn:hover{
+
+  transform:
+  translateY(-5px)
+  scale(1.05);
+
+  box-shadow:
+  0 0 35px rgba(56,189,248,0.25);
+}
+
+/* ================= PAGE ================= */
+
+.page{
+  padding:70px;
+}
+
+.title{
+  font-size:78px;
+  font-weight:800;
+  line-height:1;
+}
+
+.gradient{
+  background:
+  linear-gradient(
+  90deg,
+  #0ea5e9,
+  #8b5cf6);
+
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.subtitle{
+  margin-top:25px;
+
+  max-width:700px;
+
+  color:#64748b;
+
+  font-size:18px;
+
+  line-height:1.8;
+}
+
+/* ================= LAYOUT ================= */
+
+.layout{
+  margin-top:70px;
+
+  display:grid;
+  grid-template-columns:1.2fr 0.8fr;
+
+  gap:35px;
+}
+
+/* ================= GLASS ================= */
+
+.glass{
+  background:
+  rgba(255,255,255,0.55);
+
+  border:
+  1px solid rgba(255,255,255,0.75);
+
+  backdrop-filter:blur(22px);
+
+  border-radius:36px;
+
+  box-shadow:
+  0 18px 55px rgba(37,99,235,0.08);
+}
+
+/* ================= CART ================= */
+
+.cart{
+  padding:35px;
+}
+
+.items{
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+}
+
+/* ================= ITEM ================= */
+
+.item{
+  position:relative;
+
+  overflow:hidden;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  padding:28px;
+
+  border-radius:30px;
+
+  background:
+  linear-gradient(
+  135deg,
+  rgba(255,255,255,0.82),
+  rgba(255,255,255,0.55));
+
+  border:
+  1px solid rgba(255,255,255,0.9);
+
+  transition:0.45s;
+}
+
+.item::before{
+  content:"";
+
+  position:absolute;
+
+  width:220px;
+  height:220px;
+
+  border-radius:50%;
+
+  background:
+  rgba(56,189,248,0.12);
+
+  top:-60px;
+  left:-40px;
+
+  filter:blur(55px);
+}
+
+.item::after{
+  content:"";
+
+  position:absolute;
+
+  top:-150%;
+  left:-60%;
+
+  width:60%;
+  height:400%;
+
+  background:
+  linear-gradient(
+  90deg,
+  transparent,
+  rgba(255,255,255,0.6),
+  transparent);
+
+  transform:rotate(25deg);
+
+  animation:shine 6s infinite;
+}
+
+@keyframes shine{
+
+  100%{
+    left:180%;
+  }
+}
+
+.item:hover{
+
+  transform:
+  translateY(-6px)
+  scale(1.01);
+
+  box-shadow:
+  0 0 35px rgba(56,189,248,0.14),
+  0 0 55px rgba(139,92,246,0.1);
+}
+
+/* ================= PRODUCT ================= */
+
+.product{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  z-index:2;
+}
+
+.product img{
+  width:160px;
+
+  transform:rotate(-16deg);
+
+  filter:
+  drop-shadow(
+  0 25px 30px rgba(0,0,0,0.15));
+
+  animation:shoeFloat 4s infinite ease-in-out;
+}
+
+@keyframes shoeFloat{
+
+  0%{
+    transform:
+    rotate(-16deg)
+    translateY(0px);
+  }
+
+  50%{
+    transform:
+    rotate(-10deg)
+    translateY(-15px);
+  }
+
+  100%{
+    transform:
+    rotate(-16deg)
+    translateY(0px);
+  }
+}
+
+.product-info h2{
+  font-size:30px;
+}
+
+.product-info p{
+  margin-top:12px;
+
+  color:#64748b;
+
+  line-height:1.7;
+
+  max-width:340px;
+}
+
+.price{
+  margin-top:16px;
+
+  font-size:30px;
+  font-weight:700;
+
+  color:#0ea5e9;
+
+  text-shadow:
+  0 0 18px rgba(56,189,248,0.2);
+}
+
+/* ================= CONTROLS ================= */
+
+.controls{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:20px;
+  z-index:2;
+}
+
+.qty{
+  display:flex;
+  align-items:center;
+  gap:18px;
+
+  padding:12px 18px;
+
+  border-radius:20px;
+
+  background:
+  rgba(255,255,255,0.7);
+}
+
+.qty button{
+  width:38px;
+  height:38px;
+
+  border:none;
+  border-radius:14px;
+
+  cursor:pointer;
+
+  font-size:18px;
+
+  background:
+  linear-gradient(
+  135deg,
+  #38bdf8,
+  #8b5cf6);
+
+  color:white;
+
+  transition:0.35s;
+}
+
+.qty button:hover{
+
+  transform:scale(1.08);
+
+  box-shadow:
+  0 0 25px rgba(56,189,248,0.28);
+}
+
+.remove{
+  padding:14px 20px;
+
+  border:none;
+  border-radius:18px;
+
+  cursor:pointer;
+
+  background:
+  rgba(239,68,68,0.12);
+
+  color:#ef4444;
+
+  font-weight:600;
+
+  transition:0.35s;
+}
+
+.remove:hover{
+
+  transform:scale(1.05);
+
+  box-shadow:
+  0 0 25px rgba(239,68,68,0.18);
+}
+
+/* ================= SUMMARY ================= */
+
+.summary{
+  padding:35px;
+
+  position:sticky;
+  top:40px;
+
+  height:fit-content;
+}
+
+.summary-title{
+  font-size:38px;
+  font-weight:700;
+}
+
+.lines{
+  margin-top:35px;
+
+  display:flex;
+  flex-direction:column;
+
+  gap:24px;
+}
+
+.line{
+  display:flex;
+  justify-content:space-between;
+
+  color:#64748b;
+}
+
+.total{
+  margin-top:35px;
+
+  padding-top:24px;
+
+  border-top:
+  1px solid rgba(203,213,225,0.6);
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.total h2{
+  font-size:34px;
+}
+
+.total-price{
+  font-size:42px;
+  font-weight:800;
+
+  color:#0ea5e9;
+
+  text-shadow:
+  0 0 18px rgba(56,189,248,0.18);
+}
+
+/* ================= CHECKOUT ================= */
+
+.checkout{
+  width:100%;
+
+  margin-top:35px;
+
+  padding:22px;
+
+  border:none;
+  border-radius:24px;
+
+  cursor:pointer;
+
+  position:relative;
+  overflow:hidden;
+
+  background:
+  linear-gradient(
+  90deg,
+  #0ea5e9,
+  #8b5cf6);
+
+  color:white;
+
+  font-size:18px;
+  font-weight:700;
+
+  transition:0.35s;
+
+  box-shadow:
+  0 18px 45px rgba(56,189,248,0.18);
+}
+
+.checkout:hover{
+
+  transform:
+  translateY(-6px)
+  scale(1.02);
+
+  box-shadow:
+  0 0 45px rgba(56,189,248,0.22),
+  0 0 60px rgba(139,92,246,0.16);
+}
+
+.checkout::before{
+  content:"";
+
+  position:absolute;
+
+  width:250%;
+  height:250%;
+
+  background:
+  conic-gradient(
+  from 0deg,
+  rgba(255,255,255,0),
+  rgba(255,255,255,0.28),
+  rgba(255,255,255,0));
+
+  top:-75%;
+  left:-75%;
+
+  animation:spin 4s linear infinite;
+}
+
+@keyframes spin{
+
+  100%{
+    transform:rotate(360deg);
+  }
+}
+
+.checkout span{
+  position:relative;
+  z-index:2;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1100px){
+
+  .layout{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:850px){
+
+  .navbar{
+    padding:22px 20px;
+  }
+
+  .page{
+    padding:40px 20px;
+  }
+
+  .title{
+    font-size:48px;
+  }
+
+  .item{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:30px;
+  }
+
+  .controls{
+    width:100%;
+    flex-direction:row;
+    justify-content:space-between;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="cursor"
+id="cursor"></div>
+
+<div class="aura aura1"></div>
+<div class="aura aura2"></div>
+<div class="aura aura3"></div>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar" style="background:rgba(255,255,255,0.92);border-bottom:1px solid rgba(148,163,184,0.35);">
+
+  <div class="logo">
+    <a href="/products" style="text-decoration:none;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Garage</a>
+  </div>
+
+  <div class="nav-right" style="display:flex;align-items:center;gap:20px;">
+
+    <a href="/products" style="color:#2563eb;text-decoration:none;font-weight:500;">Shop</a>
+
+    <a href="/cart" style="color:#0f172a;text-decoration:none;font-weight:700;">🛒 Cart <span id="cartCountNav">0</span></a>
+
+    <a th:if="${currentUser == null}" href="/user/login" style="color:#2563eb;text-decoration:none;">Login</a>
+
+    <a th:if="${currentUser != null}" th:href="@{/user/account}" style="color:#2563eb;text-decoration:none;">👤 <span th:text="${currentUser.name}">Account</span></a>
+
+    <form th:if="${currentUser != null}" th:action="@{/user/logout}" method="post" style="margin:0;display:inline;">
+      <button type="submit" style="padding:8px 16px;border-radius:20px;border:1px solid #94a3b8;background:white;color:#0f172a;cursor:pointer;font:inherit;">Logout</button>
+    </form>
+
+  </div>
+
+</nav>
+
+<!-- ================= PAGE ================= -->
+
+<section class="page">
+
+  <div class="title">
+
+    Neon
+    <span class="gradient">
+      Cart
+    </span>
+
+  </div>
+
+  <div class="subtitle">
+
+    Bright futuristic shopping experience
+    with neon glassmorphism, floating motion,
+    luxury interaction and cinematic lighting.
+
+  </div>
+
+  <!-- ================= LAYOUT ================= -->
+
+  <div class="layout">
+
+    <!-- ================= CART ================= -->
+
+    <div class="glass cart">
+
+      <div class="items" id="cartRoot"></div>
+      <p id="cartEmpty" style="display:none;text-align:center;padding:48px 24px;color:#64748b;">
+        Your cart is empty. <a href="/products" style="color:#0ea5e9;font-weight:600;">Browse products</a>
+      </p>
+
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+
+    <div class="glass summary">
+
+      <div class="summary-title">
+        Checkout Summary
+      </div>
+
+      <div class="lines">
+
+        <div class="line">
+          <span>Subtotal</span>
+          <span id="lineSub">₹0</span>
+        </div>
+
+        <div class="line">
+          <span>Shipping</span>
+          <span id="lineShip">₹199</span>
+        </div>
+
+        <div class="line">
+          <span>Tax</span>
+          <span id="lineTax">₹299</span>
+        </div>
+
+      </div>
+
+      <div class="total">
+
+        <h2>Total</h2>
+
+        <div class="total-price" id="lineGrand">
+          ₹0
+        </div>
+
+      </div>
+
+      <button type="button" class="checkout" id="checkoutBtn">
+
+        <span>
+          Proceed To Checkout
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<script>
+(function () {
+  const SHIP = 199;
+  const TAX = 299;
+
+  function readCart() {
+    try { return JSON.parse(localStorage.getItem('cart') || '[]'); } catch (_) { return []; }
+  }
+
+  function writeCart(items) {
+    localStorage.setItem('cart', JSON.stringify(items));
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+
+  function syncNavCount() {
+    const cart = readCart();
+    const n = cart.reduce(function (s, i) { return s + (Math.max(1, parseInt(i.quantity, 10) || 1)); }, 0);
+    const el = document.getElementById('cartCountNav');
+    if (el) el.textContent = n;
+  }
+
+  function render() {
+    const raw = readCart();
+    const root = document.getElementById('cartRoot');
+    const empty = document.getElementById('cartEmpty');
+    const btn = document.getElementById('checkoutBtn');
+    if (!raw.length) {
+      root.innerHTML = '';
+      empty.style.display = 'block';
+      btn.disabled = true;
+      document.getElementById('lineSub').textContent = '₹0';
+      document.getElementById('lineGrand').textContent = '₹0';
+      syncNavCount();
+      return;
+    }
+    empty.style.display = 'none';
+    btn.disabled = false;
+    let sub = 0;
+    root.innerHTML = raw.map(function (item, idx) {
+      const id = item.id != null ? item.id : item.productId;
+      const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+      const price = Number(item.price) || 0;
+      const line = price * qty;
+      sub += line;
+      const img = (item.imageUrls && item.imageUrls[0]) ? item.imageUrls[0] : 'https://via.placeholder.com/160';
+      const sizeLabel = item.size ? ('Size ' + escapeHtml(item.size)) : '<span style="color:#f59e0b;">Pick size on product page</span>';
+      return '<div class="item" data-idx="' + idx + '">' +
+        '<div class="product">' +
+        '<img src="' + escapeHtml(img) + '" alt="">' +
+        '<div class="product-info">' +
+        '<h2>' + escapeHtml(item.modelName || 'Product') + '</h2>' +
+        '<p>' + sizeLabel + '</p>' +
+        '<div class="price">₹' + price + '</div></div></div>' +
+        '<div class="controls">' +
+        '<div class="qty">' +
+        '<button type="button" data-act="dec">-</button>' +
+        '<span>' + qty + '</span>' +
+        '<button type="button" data-act="inc">+</button></div>' +
+        '<button type="button" class="remove" data-act="rm">Remove</button>' +
+        '</div></div>';
+    }).join('');
+
+    document.getElementById('lineSub').textContent = '₹' + sub;
+    document.getElementById('lineShip').textContent = '₹' + SHIP;
+    document.getElementById('lineTax').textContent = '₹' + TAX;
+    document.getElementById('lineGrand').textContent = '₹' + (sub + SHIP + TAX);
+
+    root.querySelectorAll('button[data-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const idx = parseInt(b.closest('.item').getAttribute('data-idx'), 10);
+        const cart = readCart();
+        const act = b.getAttribute('data-act');
+        if (act === 'rm') { cart.splice(idx, 1); writeCart(cart); render(); return; }
+        const row = cart[idx];
+        if (!row) return;
+        let q = Math.max(1, parseInt(row.quantity, 10) || 1);
+        if (act === 'inc') q += 1;
+        if (act === 'dec') q = Math.max(1, q - 1);
+        row.quantity = q;
+        writeCart(cart);
+        render();
+      });
+    });
+    syncNavCount();
+  }
+
+  document.getElementById('checkoutBtn').addEventListener('click', function () {
+    const cart = readCart();
+    if (!cart.length) return;
+    for (var i = 0; i < cart.length; i++) {
+      if (!cart[i].size) {
+        alert('Each item needs a size. Open the product, choose a size, and add to cart again.');
+        return;
+      }
+    }
+    window.location.href = '/orders/validate';
+  });
+
+  render();
+})();
+
+/* ================= CURSOR ================= */
+
+const cursor=
+document.getElementById("cursor");
+
+let mouseX=0;
+let mouseY=0;
+
+let currentX=0;
+let currentY=0;
+
+document.addEventListener(
+"mousemove",
+e=>{
+
+  mouseX=e.clientX;
+  mouseY=e.clientY;
+});
+
+function animateCursor(){
+
+  currentX+=(mouseX-currentX)*0.14;
+  currentY+=(mouseY-currentY)*0.14;
+
+  cursor.style.left=
+  currentX+"px";
+
+  cursor.style.top=
+  currentY+"px";
+
+  requestAnimationFrame(
+  animateCursor);
+}
+
+animateCursor();
+
+/* ================= MAGNETIC BUTTONS ================= */
+
+document.querySelectorAll(
+"button"
+).forEach(btn=>{
+
+  btn.addEventListener(
+  "mousemove",
+  e=>{
+
+    const rect=
+    btn.getBoundingClientRect();
+
+    const x=
+    e.clientX-rect.left
+    -rect.width/2;
+
+    const y=
+    e.clientY-rect.top
+    -rect.height/2;
+
+    btn.style.transform=
+    `translate(${x*0.12}px,
+    ${y*0.12}px)
+    scale(1.04)`;
+  });
+
+  btn.addEventListener(
+  "mouseleave",
+  ()=>{
+
+    btn.style.transform=
+    "translate(0,0)";
+  });
+});
+
+/* ================= REVEAL ================= */
+
+const items=
+document.querySelectorAll(".item");
+
+items.forEach((item,index)=>{
+
+  item.style.opacity="0";
+
+  item.style.transform=
+  "translateY(60px)";
+
+  item.style.transition=
+  `0.8s ease ${index*0.12}s`;
+});
+
+function reveal(){
+
+  items.forEach(item=>{
+
+    const top=
+    item.getBoundingClientRect().top;
+
+    if(top<window.innerHeight-60){
+
+      item.style.opacity="1";
+
+      item.style.transform=
+      "translateY(0px)";
+    }
+  });
+}
+
+window.addEventListener(
+"scroll",
+reveal);
+
+reveal();
+
+</script>
+
+</body>
+</html>

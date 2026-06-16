@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Not Found')}"></head>
+<body class="error-body">
+<div class="error-page">
+    <div class="error-code">404</div>
+    <h1 class="error-title">Page Not Found</h1>
+    <p class="error-desc">The page you're looking for doesn't exist or has been moved.</p>
+    <div class="error-actions">
+        <a th:href="@{/dashboard}" class="btn btn-primary">Go to Dashboard</a>
+        <a th:href="@{/inventory}" class="btn btn-ghost">Browse Inventory</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>User Account</title>
+
+<link rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:linear-gradient(
+  135deg,
+  #f8fbff,
+  #e0f2fe,
+  #eef2ff);
+  overflow-x:hidden;
+  color:#0f172a;
+}
+
+/* ================= CURSOR ================= */
+
+.cursor{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(37,99,235,0.35);
+  position:fixed;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  backdrop-filter:blur(4px);
+}
+
+/* ================= BACKGROUND ================= */
+
+.blob{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(120px);
+  z-index:-1;
+}
+
+.blob1{
+  width:350px;
+  height:350px;
+  background:#93c5fd;
+  top:-120px;
+  left:-120px;
+}
+
+.blob2{
+  width:420px;
+  height:420px;
+  background:#c4b5fd;
+  bottom:-150px;
+  right:-100px;
+}
+
+/* ================= LAYOUT ================= */
+
+.dashboard{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar{
+  width:280px;
+  overflow: scroll !important;
+  padding:30px 22px;
+  backdrop-filter:blur(20px);
+  background:rgba(255,255,255,0.55);
+  border-right:1px solid rgba(255,255,255,0.3);
+  position:fixed;
+  height:100%;
+}
+
+.logo{
+  font-size:32px;
+  font-weight:800;
+  background:linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  -webkit-background-clip:text;
+  background-clip:border-box;
+  color:transparent;
+}
+
+.profile-card{
+  margin-top:35px;
+  background:rgba(255,255,255,0.7);
+  border-radius:28px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 15px 40px rgba(0,0,0,0.06);
+}
+
+.profile-img{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  object-fit:cover;
+  border:5px solid white;
+}
+
+.profile-name{
+  margin-top:15px;
+  font-size:22px;
+  font-weight:700;
+}
+
+.profile-email{
+  margin-top:8px;
+  color:#64748b;
+  font-size:14px;
+}
+
+.menu{
+  margin-top:40px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.menu-item{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:18px;
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.35s;
+  color:#334155;
+  font-weight:500;
+}
+
+.menu-item:hover,
+.menu-item.active{
+  background:linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  color:white;
+  transform:translateX(8px);
+}
+
+.cart-item{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:18px;
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.35s;
+  color:#334155;
+  font-weight:500;
+}
+
+.cart-item:hover,
+.cart-item.active{
+  background:linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  color:white;
+  transform:translateX(8px);
+}
+
+/* ================= MAIN ================= */
+
+.main{
+  margin-left:280px;
+  width:calc(100% - 280px);
+  padding:40px;
+}
+
+/* ================= HEADER ================= */
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.page-title{
+  font-size:42px;
+  font-weight:800;
+}
+
+.search{
+  width:320px;
+  padding:16px 22px;
+  border:none;
+  border-radius:22px;
+  outline:none;
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(15px);
+  box-shadow:0 10px 35px rgba(0,0,0,0.06);
+}
+
+/* ================= STATS ================= */
+
+.stats{
+  margin-top:35px;
+  display:grid;
+  grid-template-columns:
+  repeat(auto-fit,minmax(240px,1fr));
+  gap:25px;
+}
+
+.stat-card{
+  padding:30px;
+  border-radius:30px;
+  background:rgba(255,255,255,0.65);
+  backdrop-filter:blur(15px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.06);
+  transition:0.4s;
+}
+
+.stat-card:hover{
+  transform:translateY(-8px);
+}
+
+.stat-title{
+  color:#64748b;
+  font-size:15px;
+}
+
+.stat-value{
+  margin-top:15px;
+  font-size:38px;
+  font-weight:800;
+}
+
+.stat-sub{
+  margin-top:10px;
+  color:#16a34a;
+  font-weight:600;
+}
+
+/* ================= CONTENT GRID ================= */
+
+.content-grid{
+  margin-top:40px;
+  display:grid;
+  grid-template-columns:1.2fr 0.8fr;
+  gap:30px;
+}
+
+/* ================= GLASS ================= */
+
+.glass{
+  background:rgba(255,255,255,0.65);
+  backdrop-filter:blur(18px);
+  border-radius:32px;
+  padding:30px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.06);
+}
+
+/* ================= ORDER TRACKING ================= */
+
+.section-title{
+  font-size:28px;
+  font-weight:700;
+}
+
+.orders{
+  margin-top:30px;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+
+.order{
+  background:white;
+  border-radius:24px;
+  padding:22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:0.35s;
+}
+
+.order:hover{
+  transform:translateY(-5px);
+}
+
+.order-left{
+  display:flex;
+  gap:18px;
+  align-items:center;
+}
+
+.order-left img{
+  width:90px;
+  border-radius:20px;
+}
+
+.order-name{
+  font-size:20px;
+  font-weight:700;
+}
+
+.order-id{
+  margin-top:6px;
+  color:#64748b;
+}
+
+.order-status{
+  margin-top:12px;
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:20px;
+  background:#dcfce7;
+  color:#15803d;
+  font-size:14px;
+  font-weight:600;
+}
+
+.track-btn{
+  padding:14px 22px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.track-btn:hover{
+  transform:scale(1.06);
+}
+
+/* ================= RIGHT SIDE ================= */
+
+.profile-details{
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+
+.detail-box{
+  background:white;
+  padding:22px;
+  border-radius:24px;
+}
+
+.detail-label{
+  color:#64748b;
+  font-size:14px;
+}
+
+.detail-value{
+  margin-top:8px;
+  font-size:18px;
+  font-weight:600;
+}
+
+/* ================= TIMELINE ================= */
+
+.timeline{
+  margin-top:25px;
+}
+
+.timeline-item{
+  display:flex;
+  gap:18px;
+  margin-bottom:28px;
+}
+
+.timeline-dot{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#2563eb;
+  margin-top:4px;
+}
+
+.timeline-content h4{
+  font-size:18px;
+}
+
+.timeline-content p{
+  margin-top:6px;
+  color:#64748b;
+}
+
+/* ================= BUTTONS ================= */
+
+.action-buttons{
+  margin-top:25px;
+  display:flex;
+  gap:18px;
+}
+
+.action-btn{
+  flex:1;
+  padding:18px;
+  border:none;
+  border-radius:22px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.35s;
+}
+
+.primary-btn{
+  background:linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  color:white;
+}
+
+.secondary-btn{
+  background:white;
+  color:#0f172a;
+}
+
+.action-btn:hover{
+  transform:translateY(-5px);
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1100px){
+
+  .content-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:900px){
+
+  .sidebar{
+    display:none;
+  }
+
+  .main{
+    margin-left:0;
+    width:100%;
+    padding:25px;
+  }
+
+  .topbar{
+    flex-direction:column;
+    gap:20px;
+    align-items:flex-start;
+  }
+
+  .search{
+    width:100%;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="cursor"
+id="cursor"></div>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="dashboard">
+
+<!-- ================= SIDEBAR ================= -->
+
+<div class="sidebar">
+
+  <a href="/home" class="" style="text-decoration:none;display:block;">
+    Garage
+  </a>
+
+  <div class="profile-card">
+
+    <img
+    class="profile-img"
+    src="https://i.pravatar.cc/150?img=12">
+
+    <div class="profile-name" id="userName" th:text="${currentUser != null ? currentUser.name : '—'}">Name</div>
+
+    <div class="profile-email" id="userEmail" th:text="${currentUser != null ? currentUser.email : '—'}">email</div>
+
+    <div class="profile-email" style="margin-top:6px;font-size:12px;" th:if="${currentUser != null}">
+      ID: <span th:text="${currentUser['user_id']}">0</span>
+    </div>
+
+  </div>
+
+  <div class="menu">
+
+    <a href="#overview" class="menu-item" style="text-decoration:none;">🏠 Overview</a>
+
+    <a href="#orders-section" class="menu-item" style="text-decoration:none;">📦 My orders</a>
+
+    <div class="cart-item" onclick="location.href='/cart'" title="Open cart">
+        🛒 Cart
+    </div>
+
+    <a href="#profile-section" class="menu-item" style="text-decoration:none;">✏️ Edit profile</a>
+
+    <form th:action="@{/user/logout}" method="post" style="margin:0;">
+      <button type="submit" class="menu-item" style="width:100%;border:none;font:inherit;text-align:left;cursor:pointer;background:transparent;">
+        🚪 Logout
+      </button>
+    </form>
+
+  </div>
+
+</div>
+
+<!-- ================= MAIN ================= -->
+
+<div class="main" id="overview">
+
+  <div th:if="${profileSaved}" style="margin-bottom:16px;padding:14px 18px;border-radius:16px;background:#dcfce7;color:#166534;font-weight:600;">
+    Profile saved successfully.
+  </div>
+  <div th:if="${profileError}" style="margin-bottom:16px;padding:14px 18px;border-radius:16px;background:#fee2e2;color:#991b1b;font-weight:600;" th:text="${profileError}">
+    Error
+  </div>
+
+  <div class="topbar">
+
+    <div class="page-title">
+      Welcome back<span th:if="${currentUser != null}">, <span th:text="${currentUser.name}">there</span></span> 👋
+    </div>
+
+    <a href="/products" class="search" style="display:inline-block;text-decoration:none;text-align:center;line-height:1.2;padding:16px 22px;color:#2563eb;font-weight:600;">
+      Continue shopping →
+    </a>
+
+  </div>
+
+  <!-- ================= STATS ================= -->
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <div class="stat-title">Total orders</div>
+      <div class="stat-value" th:text="${userOrders != null ? #lists.size(userOrders) : 0}">0</div>
+      <div class="stat-sub">Placed on Garage</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">Awaiting payment</div>
+      <div class="stat-value" th:text="${pendingPaymentCount != null ? pendingPaymentCount : 0}">0</div>
+      <div class="stat-sub">Complete checkout if any</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">Account email</div>
+      <div class="stat-value" style="font-size:1.1rem;word-break:break-all;" th:text="${currentUser != null ? currentUser.email : '—'}">—</div>
+      <div class="stat-sub">Used at login</div>
+    </div>
+
+  </div>
+
+  <!-- ================= CONTENT ================= -->
+
+  <div class="content-grid">
+
+    <!-- LEFT -->
+
+    <div class="glass" id="orders-section">
+
+      <div class="section-title">
+        My orders
+      </div>
+
+      <div class="orders" th:if="${userOrders != null and !userOrders.isEmpty()}">
+
+        <div class="order" th:each="ord : ${userOrders}"
+             th:with="first=${!#lists.isEmpty(ord.items)} ? ${ord.items[0]} : null">
+
+          <div class="order-left">
+
+            <img th:src="${first != null and first.shoe != null and first.shoe.imageUrls != null and !first.shoe.imageUrls.isEmpty()} ? ${first.shoe.imageUrls[0]} : 'https://via.placeholder.com/90'"
+                 alt=""
+                 style="width:90px;height:90px;object-fit:contain;border-radius:20px;background:#f1f5f9;">
+
+            <div>
+
+              <div class="order-name" th:text="${first != null and first.shoe != null} ? ${first.shoe.model_name} : 'Order items'">Product</div>
+
+              <div class="order-id" th:text="'Order #' + ${ord.orderId}">Order #</div>
+
+              <div class="order-status"
+                   th:if="${ord.transaction != null and ord.transaction.paymentStatus == 'COMPLETED'}"
+                   style="background:#dcfce7;color:#15803d;">
+                ✓ Paid · ₹<span th:text="${#numbers.formatDecimal(ord.totalAmount, 1, 2)}">0</span>
+              </div>
+
+              <div class="order-status"
+                   th:if="${ord.transaction == null or ord.transaction.paymentStatus != 'COMPLETED'}"
+                   style="background:#fef9c3;color:#854d0e;">
+                ⏳ Payment pending
+              </div>
+
+            </div>
+
+          </div>
+
+          <a th:href="@{/orders/transaction(orderId=${ord.orderId})}"
+             class="track-btn"
+             style="text-decoration:none;display:inline-block;text-align:center;line-height:1.2;"
+             th:text="${ord.transaction != null and ord.transaction.paymentStatus == 'COMPLETED'} ? 'Receipt' : 'Pay now'">Open</a>
+
+        </div>
+
+      </div>
+
+      <p th:if="${userOrders == null or userOrders.isEmpty()}"
+         style="margin-top:24px;color:#64748b;line-height:1.7;">
+        You have no orders yet. <a href="/products" style="color:#2563eb;font-weight:600;">Browse the catalogue</a> and place your first order.
+      </p>
+
+    </div>
+
+    <!-- RIGHT -->
+
+    <div class="profile-details">
+
+      <div class="glass">
+
+        <div class="section-title">
+          Account details
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">User ID</div>
+          <div class="detail-value" id="dbUserId" th:text="${currentUser != null ? currentUser['user_id'] : '—'}">—</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Full name</div>
+          <div class="detail-value" id="dbName" th:text="${currentUser != null ? currentUser.name : '—'}">—</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Email (login)</div>
+          <div class="detail-value" id="dbEmail" th:text="${currentUser != null ? currentUser.email : '—'}">—</div>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Default address</div>
+          <div class="detail-value" id="dbAddress" th:text="${currentUser != null && currentUser.address != null ? currentUser.address : '—'}">—</div>
+        </div>
+
+      </div>
+
+      <div class="glass" id="profile-section">
+
+        <div class="section-title">
+          Edit profile &amp; address
+        </div>
+
+        <p style="color:#64748b;font-size:14px;margin-bottom:20px;line-height:1.6;">
+          Updates apply to this account immediately. Email cannot be changed here. Leave password blank to keep your current password.
+        </p>
+
+        <form th:action="@{/user/account/profile}" method="post" style="display:flex;flex-direction:column;gap:18px;">
+
+          <div class="detail-box" style="margin:0;">
+            <label class="detail-label" for="pfName">Full name</label>
+            <input id="pfName" name="name" type="text" required
+                   class="detail-value"
+                   style="width:100%;margin-top:8px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;font:inherit;"
+                   th:value="${currentUser != null ? currentUser.name : ''}">
+          </div>
+
+          <div class="detail-box" style="margin:0;">
+            <label class="detail-label" for="pfAddress">Address</label>
+            <textarea id="pfAddress" name="address" rows="3"
+                      style="width:100%;margin-top:8px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;font:inherit;resize:vertical;"
+                      th:text="${currentUser != null and currentUser.address != null ? currentUser.address : ''}"></textarea>
+          </div>
+
+          <div class="detail-box" style="margin:0;">
+            <label class="detail-label" for="pfPass">New password (optional)</label>
+            <input id="pfPass" name="newPassword" type="password" autocomplete="new-password"
+                   style="width:100%;margin-top:8px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;font:inherit;"
+                   placeholder="Leave blank to keep current password">
+          </div>
+
+          <button type="submit" class="action-btn primary-btn" style="margin-top:8px;">
+            Save changes
+          </button>
+
+        </form>
+
+      </div>
+
+      <div class="glass">
+
+        <div class="section-title">
+          Delivery &amp; support
+        </div>
+
+        <div class="timeline">
+
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <h4>After payment</h4>
+              <p>We confirm your order and reserve stock. You can always open <strong>Pay now / Receipt</strong> from My orders.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <h4>Shipping</h4>
+              <p>Typical dispatch is 1–2 business days. Tracking details will appear here when available.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <h4>Need help?</h4>
+              <p>Reply from your registered email or visit the catalogue to place another order.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ================= CURSOR ================= */
+
+const cursor=
+document.getElementById("cursor");
+
+let mouseX=0;
+let mouseY=0;
+
+let currentX=0;
+let currentY=0;
+
+document.addEventListener(
+"mousemove",
+e=>{
+
+  mouseX=e.clientX;
+  mouseY=e.clientY;
+});
+
+function animateCursor(){
+
+  currentX+=(mouseX-currentX)*0.12;
+  currentY+=(mouseY-currentY)*0.12;
+
+  cursor.style.left=
+  currentX+"px";
+
+  cursor.style.top=
+  currentY+"px";
+
+  requestAnimationFrame(
+  animateCursor);
+
+}
+
+animateCursor();
+
+/* ================= MAGNETIC EFFECT ================= */
+
+document.querySelectorAll(
+".track-btn, a.menu-item"
+).forEach(el=>{
+
+  el.addEventListener(
+  "mousemove",
+  e=>{
+
+    const rect=
+    el.getBoundingClientRect();
+
+    const x=
+    e.clientX-rect.left
+    -rect.width/2;
+
+    const y=
+    e.clientY-rect.top
+    -rect.height/2;
+
+    el.style.transform=
+    `translate(${x*0.12}px,
+    ${y*0.12}px)`;
+  });
+
+  el.addEventListener(
+  "mouseleave",
+  ()=>{
+
+    el.style.transform=
+    "translate(0,0)";
+  });
+});
+
+</script>
+
+</body>
+</html>

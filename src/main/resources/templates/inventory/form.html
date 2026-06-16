@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title=${item?.id != null ? 'Edit Item' : 'Add Item'})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main class="main-content">
+    <div class="container container--narrow">
+
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">
+                    <span th:text="${item?.id != null ? 'Edit Item' : 'Add Item'}">Add Item</span>
+                    <span class="page-title-accent">⬡</span>
+                </h1>
+                <p class="page-subtitle">
+                    <a th:href="@{/inventory}" class="breadcrumb-link">← Back to Inventory</a>
+                </p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="card">
+            <div class="card-body">
+                <form th:action="${item?.id != null ? '/inventory/' + item.id + '/edit' : '/inventory/add'}"
+                      method="post"
+                      class="item-form"
+                      enctype="multipart/form-data"
+                      novalidate>
+
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="_method"
+                           th:if="${item?.id != null}" value="PUT"/>
+
+                    <!-- Section: Basic Info -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Basic Information</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name" class="form-label">
+                                    Item Name <span class="required">*</span>
+                                </label>
+                                <input id="name" name="name" type="text"
+                                       class="form-input"
+                                       th:value="${item?.name}"
+                                       placeholder="e.g. Air Jordan 1 Retro High OG"
+                                       required maxlength="150"/>
+                                <span class="form-hint">150 characters max</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="brand" class="form-label">Brand</label>
+                                <input id="brand" name="brand" type="text"
+                                       class="form-input"
+                                       th:value="${item?.brand}"
+                                       placeholder="e.g. Nike, Adidas, New Balance"/>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="category" class="form-label">
+                                    Category <span class="required">*</span>
+                                </label>
+                                <select id="category" name="category" class="form-select" required>
+                                    <option value="">Select a category…</option>
+                                    <option value="Sneakers"  th:selected="${item?.category == 'Sneakers'}">Sneakers</option>
+                                    <option value="Boots"     th:selected="${item?.category == 'Boots'}">Boots</option>
+                                    <option value="Sandals"   th:selected="${item?.category == 'Sandals'}">Sandals</option>
+                                    <option value="Formal"    th:selected="${item?.category == 'Formal'}">Formal</option>
+                                    <option value="Athletic"  th:selected="${item?.category == 'Athletic'}">Athletic</option>
+                                    <option value="Other"     th:selected="${item?.category == 'Other'}">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="colorway" class="form-label">Colorway</label>
+                                <input id="colorway" name="colorway" type="text"
+                                       class="form-input"
+                                       th:value="${item?.colorway}"
+                                       placeholder="e.g. Bred, Chicago, Shadow"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Sizing & Stock -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Sizing &amp; Stock</h3>
+
+                        <div class="form-row form-row--3">
+                            <div class="form-group">
+                                <label for="size" class="form-label">Size (US)</label>
+                                <input id="size" name="size" type="number"
+                                       class="form-input"
+                                       th:value="${item?.size}"
+                                       placeholder="10.5"
+                                       step="0.5" min="1" max="20"/>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="quantity" class="form-label">Quantity</label>
+                                <input id="quantity" name="quantity" type="number"
+                                       class="form-input"
+                                       th:value="${item?.quantity ?: 1}"
+                                       min="0" required/>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Stock Status</label>
+                                <div class="toggle-wrap">
+                                    <input type="checkbox" id="inStock" name="inStock"
+                                           class="toggle-input"
+                                           th:checked="${item?.inStock != false}"/>
+                                    <label for="inStock" class="toggle-label">
+                                        <span class="toggle-slider"></span>
+                                        <span class="toggle-text">In Stock</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Pricing -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Pricing</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="purchasePrice" class="form-label">Purchase Price</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon">$</span>
+                                    <input id="purchasePrice" name="purchasePrice" type="number"
+                                           class="form-input"
+                                           th:value="${item?.purchasePrice}"
+                                           placeholder="0.00"
+                                           step="0.01" min="0"/>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="price" class="form-label">Retail / Market Price</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon">$</span>
+                                    <input id="price" name="price" type="number"
+                                           class="form-input"
+                                           th:value="${item?.price}"
+                                           placeholder="0.00"
+                                           step="0.01" min="0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Details -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">Additional Details</h3>
+
+                        <div class="form-group">
+                            <label for="sku" class="form-label">SKU / Style Code</label>
+                            <input id="sku" name="sku" type="text"
+                                   class="form-input"
+                                   th:value="${item?.sku}"
+                                   placeholder="e.g. 555088-010"/>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="condition" class="form-label">Condition</label>
+                            <select id="condition" name="condition" class="form-select">
+                                <option value="">Select…</option>
+                                <option value="New"        th:selected="${item?.condition == 'New'}">New (DS)</option>
+                                <option value="Like New"   th:selected="${item?.condition == 'Like New'}">Like New (VNDS)</option>
+                                <option value="Good"       th:selected="${item?.condition == 'Good'}">Good</option>
+                                <option value="Fair"       th:selected="${item?.condition == 'Fair'}">Fair</option>
+                                <option value="Poor"       th:selected="${item?.condition == 'Poor'}">Poor</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea id="notes" name="notes"
+                                      class="form-textarea"
+                                      rows="4"
+                                      placeholder="Any additional details, defects, or notes…"
+                                      th:text="${item?.notes}"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imageUrl" class="form-label">Image URL</label>
+                            <input id="imageUrl" name="imageUrl" type="url"
+                                   class="form-input"
+                                   th:value="${item?.imageUrl}"
+                                   placeholder="https://…"/>
+                            <span class="form-hint">Paste a direct image URL</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions">
+                        <a th:href="@{/inventory}" class="btn btn-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <span th:text="${item?.id != null ? 'Save Changes' : 'Add to Garage'}">Add to Garage</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

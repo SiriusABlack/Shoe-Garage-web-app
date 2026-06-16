@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Catalogue</title>
+
+<style>
+body {
+  margin: 0;
+  width: 100vw;
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(120deg, #24a2bc, #e0f2fe);
+  color: #0f172a;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* CURSOR */
+.cursor {
+  width: 18px;
+  height: 18px;
+  background: rgba(59,130,246,0.7);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.2s, height 0.2s;
+  z-index: 999;
+}
+
+.cursor.expand {
+  width: 40px;
+  height: 40px;
+  background: rgba(59,130,246,0.2);
+}
+
+/* HERO */
+.hero {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding: 80px 20px;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero h1 {
+  font-size: 60px;
+  background: linear-gradient(90deg, #3b82f6, #9333ea);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+
+
+
+.navbar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #00f2fe;
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.card-btn {
+  position: relative;
+  background: rgba(255,255,255,0.1);
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.3s;
+}
+
+.cart-count {
+  background: #ff4757;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: bold;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* PRODUCTS */
+
+
+.products {
+  padding: 100px 10%;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 120px;
+  overflow: hidden;
+  border-radius: 20px;
+  opacity: 0;
+  transform: translateY(100px);
+  transition: 1s ease;
+}
+
+.card.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+/* IMAGE */
+.card img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  transition: 0.4s;
+}
+
+.shoe-gallery {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: auto;
+  overflow-y: hidden;
+  gap: 10px;
+  padding: 10px 5px;
+  width: 100%;
+  
+  &::-webkit-scrollbar {
+  display: none;
+  height: 6px;
+}
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+
+.thumb {
+  flex:0 0 auto;
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.thumb:hover {
+  border-color: #3b82f6;
+}
+
+.main-img-container img {
+  width: 100%;
+  height: 400px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.card img:hover {
+  transform: scale(1.05);
+}
+
+/* TEXT */
+.content {
+  max-width: 400px;
+}
+
+.content h2 {
+  font-size: 32px;
+}
+
+.price {
+  color: #2563eb;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.desc {
+  color: #475569;
+  margin-bottom: 20px;
+}
+
+/* BUTTON */
+.btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(90deg, #3b82f6, #9333ea);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 2000; /* Above the navbar */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    margin: auto;
+    display: block;
+    width: 80%;
+    max-width: 700px;
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.modal-content img {
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
+}
+
+.close-modal {
+    position: absolute;
+    top: 30px;
+    right: 50px;
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.modal-nav {
+    display: flex;
+    justify-content: space-between;
+    width: 110%;
+    position: absolute;
+    top: 50%;
+    left: -5%;
+}
+
+.nav-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-btn:hover { color: #00f2fe; }
+
+.controls {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin-top: 30px;
+  position: relative
+  
+}
+
+.search-wrapper {
+    display: flex;
+    position: relative;
+    width: 350px;
+    align-items: center;
+    
+
+}
+
+#searchInput {
+    padding: 10px 20px;
+    border-radius: 25px;
+    border: 1px solid #00f2fe;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    width: 300px;
+    outline: none;
+}
+
+.search-icon {
+    position: absolute;
+    right: 15px;
+    cursor: pointer;
+    color: #888;
+    font-size: 1.1rem;
+}
+
+#sortPrice, #categoryFilter {
+    padding: 10px;
+    border-radius: 10px;
+    background: #20b5a6;
+    color: white;
+    border: 1px solid #00f2fe;
+}
+
+/* DETAILS OVERLAY */
+.details-backdrop {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important;
+    width: 100% !important; height: 100% !important;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    display: none;
+    justify-content: center !important;
+    align-items: center !important;
+    backdrop-filter: blur(8px);
+}
+
+.details-container {
+    background: #ffffff;
+    margin: auto;
+    width: 90%;
+    max-width: 1000px;
+    max-height: 85vh;
+    border-radius: 20px;
+    padding: 30px;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    overflow-y: hidden;
+    color: #1a1a1a;
+}
+
+.details-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+
+/* IMAGE FIX: This keeps the aspect ratio perfect */
+.details-image-side {
+    background: #f8f8f8;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 500px;
+}
+
+#detailImage {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* CRITICAL: Prevents squashing */
+}
+
+/* UI Elements */
+.category-pill {
+    background: #e0f2f1;
+    color: #00796b;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.price-container {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.size-pills-wrapper span {
+    display: inline-block;
+    border: 1.5px solid #ddd;
+    padding: 10px 18px;
+    margin-right: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.checkout-btn {
+    width: 100%;
+    background: #00f2fe;
+    color: black;
+    border: none;
+    padding: 20px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 30px;
+    cursor: pointer;
+}
+
+.close-overlay {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    width: 40px;  /* Defined width */
+    height: 40px; /* Defined height */
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #f0f0f0; /* Light circle background makes it easier to see */
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+    z-index: 1001;
+    color: #333;
+}
+
+/* Stops the flickering by giving it a solid hover state */
+.close-overlay:hover {
+    background: #e0e0e0;
+    transform: scale(1.1);
+    color: #000;
+}
+
+/* This targets the input box specifically */
+#purchaseQty {
+    width: 45px;            /* Narrow width for 1-2 digits */
+    height: 30px;           /* Matches the button heights */
+    text-align: center;     /* Centers the number '1' */
+    border: 1px solid #ccc;
+    border-left: none;      /* Seamless look with buttons */
+    border-right: none;
+    font-weight: bold;
+    outline: none;          /* Removes blue ring on click */
+}
+
+/* Optional: Make the + and - buttons look consistent */
+.quantity-controls button {
+    width: 32px;
+    height: 32px;
+    background: #f1f1f1;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.quantity-controls button:hover {
+    background: #e2e2e2;
+}
+
+
+
+
+</style>
+</head>
+
+<body>
+  
+<div th:replace="fragments/navbar :: headerNav"></div>
+
+<div class="cursor" id="cursor"></div>
+
+<section class="hero">
+  <h1>Explore Products</h1>
+
+
+  <div class="controls">
+    <div class="search-wrapper">
+      <input type="text" id="searchInput" placeholder="Search products..." onkeydown="if(event.key==='Enter')filterService()">
+      <span class="search-icon" onclick="filterService()">🔍</span>
+    </div>
+
+    <select id="categoryFilter" onchange="filterService()">
+      <option value="all">All footwear</option>
+      <option value="Running">Running &amp; road</option>
+      <option value="Sneakers">Everyday sneakers</option>
+      <option value="Lifestyle">Street &amp; lifestyle</option>
+      <option value="Basketball">Basketball</option>
+      <option value="Training">Training &amp; gym</option>
+      <option value="Casual">Casual</option>
+      <option value="Boots">Boots</option>
+      <option value="Sandals">Sandals &amp; slides</option>
+      <option value="Formal">Formal &amp; office</option>
+      <option value="Skate">Skate</option>
+    </select>
+    <select id="sortPrice" onchange="filterService()">
+      <option value="default">Sort by Price</option>
+      <option value="low-high">Low to High</option>
+      <option value="high-low">High to Low</option>
+    </select>
+    
+  </div>
+  
+</section>
+
+<section class="products" id="products"></section>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+const cursor = document.getElementById("cursor");
+
+/* SMOOTH CURSOR FOLLOW (LERP) */
+let mouseX = 0, mouseY = 0;
+let currentX = 0, currentY = 0;
+let data = []; // To store products
+
+document.addEventListener("mousemove", e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+function animateCursor() {
+  currentX += (mouseX - currentX) * 0.15;
+  currentY += (mouseY - currentY) * 0.15;
+  cursor.style.left = currentX + "px";
+  cursor.style.top = currentY + "px";
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+/* EXPAND ON INTERACTIVE ELEMENTS */
+document.addEventListener("mouseover", e => {
+  if (e.target.closest("button, img")) {
+    cursor.classList.add("expand");
+  }
+});
+
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("button, img")) {
+    cursor.classList.remove("expand");
+  }
+});
+
+/* SCROLL REVEAL */
+function reveal() {
+  document.querySelectorAll(".card").forEach(card => {
+    if (card.getBoundingClientRect().top < window.innerHeight - 500) {
+      card.classList.add("show");
+    }
+  });
+}
+window.addEventListener("scroll", reveal);
+
+/* LOAD PRODUCTS */
+const API = "/api";
+
+async function loadProducts() {
+  const container = document.getElementById("products");
+
+  try {
+    const res = await fetch(API + "/shoes/all");
+    data = await res.json();
+    renderProducts(data);
+    
+    console.log("Loaded products:", data);
+    // renderProducts(data);
+    // data.forEach((p, i) => {
+    //   console.log(`Product ${i}:`, p.modelName, "Images:", p.imageUrls);
+    // });
+  } catch (err) {
+    console.error("Error loading products:", err);
+  }
+}
+
+/// RENDER PRODUCTS
+    function renderProducts(productsToDisplay) { 
+      const container = document.getElementById("products");
+
+    container.innerHTML = productsToDisplay.map((p) => {
+      const validImages = (p.imageUrls || []).filter(url => url && url.trim());
+      const hasImages = validImages.length > 0;
+      const mainImg = hasImages ? validImages[0] : 'https://via.placeholder.com/350';
+      const id = p.id;
+
+      // Use id for stable actions after sorting/filtering
+      return `
+      <div class="card" data-id="${id}">
+        <div class="main-img-container">
+          <img 
+               id="mainImg-${id}"
+               src="${mainImg}"
+               onClick="openModalById('${id}')"
+               alt="Shoe Image"
+               style="width:100%; height:300px; object-fit:contain; border-radius:15px; background:#f0f0f0;"
+               object-fit="contain;
+               cursor: zoom-in;">
+        </div>
+        <div class="content">
+          <h2 style="cursor:pointer;" onClick="openShoeDetailById('${id}')">${p.modelName}</h2>
+          <div class="shoe-gallery" id="gallery-${id}">
+            ${hasImages ? validImages.map((url, i) =>
+              `<img src="${url}" 
+                    class="thumb" 
+                    data-main-id="mainImg-${id}"
+                    data-img-url="${url}" 
+                    alt="Thumbnail ${i+1}" 
+                    style="width:60px; height:60px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid #ccc; transition:0.3s; background:#f0f0f0;">`
+            ).join("") : `<span style="font-size:12px; color:#999;">No additional images</span>`}
+          </div>
+          <div class="price">₹${p.price}</div>
+          <div class="desc">${p.description || "Premium quality product."}</div>
+          <button class="btn" onClick="buyNow('${id}')">Buy Now</button>
+          <button class="btn" style="margin-left:10px; background:#6c5ce7;" onclick='addToCartById("${id}")'>Add to Cart</button>
+        </div>
+      </div>
+    `
+    }).join("");
+    
+    // Add event listeners to thumbnails (works regardless of sort)
+    document.querySelectorAll('.thumb').forEach(thumb => {
+      thumb.addEventListener('click', (e) => {
+        const mainImgId = e.target.getAttribute('data-main-id');
+        const newSrc = e.target.getAttribute('data-img-url');
+        const mainImgElement = document.getElementById(mainImgId);
+        if (mainImgElement) {
+          mainImgElement.src = newSrc;
+          const parentGallery = e.target.parentElement;
+          parentGallery.querySelectorAll('.thumb').forEach(t => t.style.borderColor = "#ccc");
+          e.target.style.borderColor = "#6c5ce7";
+        }
+      });
+    });
+  }
+  
+loadProducts(); 
+  
+
+  
+
+///Search / Filter Servicees
+function filterService() {
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const category = document.getElementById("categoryFilter").value;
+  const sortVal = document.getElementById("sortPrice").value;
+  let filtered = data.filter(p => {
+    const matchesName = p.modelName.toLowerCase().includes(term);
+    const matchesCategory = category === 'all' || p.category === category;
+    return matchesName && matchesCategory;
+  });
+
+  //Apply sorting
+  if(sortVal === "low-high") {
+    filtered.sort((a, b) => a.price - b.price);
+  } else if(sortVal === "high-low") {
+    filtered.sort((a, b) => b.price - a.price);
+  }
+  renderProducts(filtered);
+}
+
+
+ 
+
+function upsertCartLine(product, size, qtyAdd) {
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const idx = cart.findIndex(i => String(i.id) === String(product.id) && i.size === size);
+  if (idx > -1) {
+    cart[idx].quantity = (cart[idx].quantity || 1) + qtyAdd;
+  } else {
+    cart.push({
+      id: product.id,
+      modelName: product.modelName,
+      price: product.price,
+      imageUrls: product.imageUrls,
+      description: product.description,
+      size: size,
+      quantity: qtyAdd
+    });
+  }
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartCount();
+}
+
+// Add to Cart (from grid — uses single in-stock size or opens detail for multi-size)
+function addToCartById(id) {
+  const product = data.find(p => String(p.id) === String(id));
+  if (!product) return alert("Product not found!");
+  const inv = product.inventory || {};
+  const sizesInStock = Object.keys(inv).filter(s => (inv[s] || 0) > 0);
+  if (sizesInStock.length === 0) return alert("Out of stock.");
+  if (sizesInStock.length > 1) {
+    openShoeDetailById(id);
+    alert("Choose a size in the product details, then tap Add to cart.");
+    return;
+  }
+  upsertCartLine(product, sizesInStock[0], 1);
+  alert(product.modelName + " added to cart!");
+}
+
+function addToCartFromOverlay() {
+  const productId = document.getElementById('productOverlay').getAttribute('data-product-id');
+  const product = data.find(p => String(p.id) === String(productId));
+  if (!product) return;
+  if (!selectedSize) {
+    alert("Please select a size.");
+    return;
+  }
+  const inv = product.inventory || {};
+  if ((inv[selectedSize] || 0) <= 0) {
+    alert("Out of stock for this size.");
+    return;
+  }
+  const qty = parseInt(document.getElementById('purchaseQty').value, 10) || 1;
+  upsertCartLine(product, selectedSize, qty);
+  alert(product.modelName + " added to cart!");
+  closeProductOverlay();
+}
+
+
+function updateCartCount() {
+  const cart = JSON.parse(localStorage.getItem('cart')) || [];
+  const total = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  const countElement = document.getElementById('cartCount');
+  if (countElement) {
+    countElement.textContent = total;
+  }
+}
+document.addEventListener('DOMContentLoaded', updateCartCount);
+
+
+//////// IMAGE MODAL LOGIC
+let currentProductPhotos = [];
+let currentPhotoIndex = 0;
+
+function openModal(productIndex) {
+    const product = data[productIndex];
+    if (!product) return;
+
+    currentProductPhotos = (product.imageUrls || []).filter(url => url && url.trim() !== "");
+    currentPhotoIndex = 0;
+
+    if (currentProductPhotos.length > 0) {
+        document.getElementById('imageModal').style.display = "flex";
+        document.getElementById('modalImage').src = currentProductPhotos[currentPhotoIndex];
+
+        // keep old variables harmless (they're not defined in this file)
+    }
+}
+
+function openModalById(id) {
+    const product = data.find(p => String(p.id) === String(id));
+    if (!product) return;
+
+    currentProductPhotos = (product.imageUrls || []).filter(url => url && url.trim() !== "");
+    currentPhotoIndex = 0;
+
+    if (currentProductPhotos.length > 0) {
+        document.getElementById('imageModal').style.display = "flex";
+        document.getElementById('modalImage').src = currentProductPhotos[currentPhotoIndex];
+    }
+}
+
+window.onload = function() {
+    // Close Modal logic
+document.querySelector('.close-modal').onclick = () => {
+    document.getElementById('imageModal').style.display = "none";
+};
+
+// Next/Prev logic
+document.getElementById('nextImg').onclick = () => {
+    currentPhotoIndex = (currentPhotoIndex + 1) % currentProductPhotos.length;
+    document.getElementById('modalImage').src = currentProductPhotos[currentPhotoIndex];
+};
+
+document.getElementById('prevImg').onclick = () => {
+    currentPhotoIndex = (currentPhotoIndex - 1 + currentProductPhotos.length) % currentProductPhotos.length;
+    document.getElementById('modalImage').src = currentProductPhotos[currentPhotoIndex];
+};
+};
+
+
+/////// THE OVERLAY MANAGER (STANDALONE)
+let selectedSize = null;
+
+function openShoeDetail(shoeData) {
+    // 1. Fill the info using the DTO fields from your shoeService.java
+    document.getElementById('productOverlay').setAttribute('data-product-id', shoeData.id);
+    document.getElementById('detailName').innerText = shoeData.modelName;
+    document.getElementById('detailBrand').innerText = shoeData.brand;
+    document.getElementById('detailPrice').innerText = "₹" + shoeData.price;
+    document.getElementById('detailCategory').innerText = shoeData.category || "General";
+    document.getElementById('detailDescription').innerText = shoeData.description || "No description available.";
+    
+    // 2. Set the main image
+    const images = shoeData.imageUrls || [];
+    document.getElementById('detailImage').src = images.length > 0 ? images[0] : 'https://via.placeholder.com/400';
+
+    //Quantity Reset
+    const qtyInput = document.getElementById('purchaseQty');
+    if (qtyInput) qtyInput.value = 1;
+    selectedSize = null;
+
+    // 3. Handle Sizes (prefer inventory map keys from shoe_inventory if available)
+    const sizeContainer = document.getElementById('detailSizes');
+    if (sizeContainer) {
+        sizeContainer.innerHTML = '';
+        let sizes = [];
+
+        if (shoeData.inventory && typeof shoeData.inventory === 'object' && Object.keys(shoeData.inventory).length > 0) {
+            sizes = Object.keys(shoeData.inventory).filter(Boolean);
+        } else {
+            const sizeString = shoeData.sizes || shoeData.size || "";
+            if (sizeString && typeof sizeString === 'string') {
+                sizes = sizeString.split(',').map(s => s.trim()).filter(Boolean);
+            }
+        }
+
+        sizes.forEach(val => {
+            const btn = document.createElement('button');
+            btn.type = "button";
+            btn.className = 'size-pill';
+            btn.innerText = val;
+            btn.onclick = function() {
+                document.querySelectorAll('.size-pill').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                selectedSize = val;
+            };
+            sizeContainer.appendChild(btn);
+        });
+    }
+
+    // 4. Show it
+    document.getElementById('productOverlay').style.display = 'flex';
+}
+
+//+/- functions
+function updateQty(change) { 
+const qtyInput = document.getElementById('purchaseQty');
+let current = parseInt(qtyInput.value);
+current += change;
+if(current < 1) current = 1;
+qtyInput.value = current;
+
+}
+// closing popup method
+function closeProductOverlay() {
+    const overlay = document.getElementById('productOverlay');
+    if (overlay) {
+        overlay.style.display = 'none';
+    }
+}
+
+
+// Fix missing handlers referenced by the UI (safe no-ops unless you implement them later)
+function buyNow(id) {
+  window.location.href = '/checkout?id=' + encodeURIComponent(id);
+}
+
+function openShoeDetailById(id) {
+  const product = data.find(p => String(p.id) === String(id));
+  if (product) openShoeDetail(product);
+}
+
+function redirectToOrder(id) {
+  // placeholder: you can wire this to your checkout page later
+  window.location.href =` /orders/processing?id=${id}`;
+}
+
+function proceedToCheckout() {
+    const qty = document.getElementById('purchaseQty').value;
+    const productId = document.getElementById('productOverlay').getAttribute('data-product-id');
+    if (!selectedSize) {
+        alert("Please select a size before checking out!");
+        return;
+    }
+    window.location.href = '/checkout?id=' + encodeURIComponent(productId)
+        + '&size=' + encodeURIComponent(selectedSize)
+        + '&qty=' + encodeURIComponent(qty);
+}
+/*]]>*/
+</script>
+
+
+
+//hidden container for images to preload
+<div id="imageModal" class="modal">
+    <span class="close-modal">&times;</span>
+    <div class="modal-content">
+        <img id="modalImage" src="" alt="Product View">
+        <div class="modal-nav">
+            <button id="prevImg" class="nav-btn">❮</button>
+            <button id="nextImg" class="nav-btn">❯</button>
+        </div>
+    </div>
+</div>
+
+//Quick view popup
+<div id="productOverlay" class="details-backdrop" data-product-id="" style="display:none;">
+    <div class="details-container">
+        <span class="close-overlay" onclick="closeProductOverlay()">&times;</span>
+        
+        <div class="details-layout">
+            <div class="details-image-side">
+                <img id="detailImage" src="" alt="Shoe Preview">
+            </div>
+
+            <div class="details-info-side">
+                <h1 id="detailName"></h1>
+                <h2 id="detailBrand"></h2>
+                <span id="detailCategory" class="category-pill"></span>
+                
+                <div class="price-container">
+                    <span id="detailPrice"></span>
+                </div>
+
+                <div class="description-section">
+                    <h3>Product Description</h3>
+                    <p id="detailDescription"></p>
+                </div>
+
+                <div class="size-section">
+                    <h3>Select Size</h3>
+                    <div id="detailSizes" class="size-pills-wrapper">
+                        </div>
+                </div>
+
+                <div class="quantity-selection">
+                  <h3>Quantity</h3>
+                  <div class="quantity-controls">
+                    <button type="button" onClick="updateQty(-1)">-</button>
+                    <input type="number" id="purchaseQty" value="1" min="1" readonly>
+                    <button type="button" class="qty-btn" onClick="updateQty(1)">+</button>
+                  </div>
+
+                </div>
+
+                <button type="button" class="checkout-btn" style="background:#6c5ce7;margin-top:12px;" onclick="addToCartFromOverlay()">Add to Cart</button>
+                <button type="button" class="checkout-btn" onclick="proceedToCheckout()">Checkout & Ship</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+</body>
+</html>

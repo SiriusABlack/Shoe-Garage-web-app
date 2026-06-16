@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Admin</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #f1f5f9, #e0f2fe);
+      color: #0f172a;
+      overflow-x: hidden;
+      width: 100vw;
+    }
+
+    /* CURSOR */
+    .cursor {
+      width: 16px;
+      height: 16px;
+      background: rgba(59, 130, 246, 0.7);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+    }
+
+    /* HEADER */
+    .header {
+      padding: 20px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    /* FORM */
+    .form {
+      display: flex;
+      gap: 10px;
+      padding: 20px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #3b82f6, #9333ea);
+      color: white;
+      cursor: pointer;
+    }
+
+    /* TABLE */
+    .table {
+      width: 80%;
+      padding: 20px;
+    }
+
+    .form {
+      display: flex;
+      flex-wrap: wrap;
+
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      width: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    button {
+      grid-column: span 1;
+      white-space: nowrap;
+    }
+
+    .row:hover {
+      transform: scale(1.01);
+    }
+
+    /* ACTIONS */
+    .actions button {
+      margin-right: 5px;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+
+</head>
+
+<body>
+
+
+  <div style="margin-right: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+    <input type="text" id="searchInput" placeholder="Search shoes..."
+      style="padding: 10px; border-radius: 8px; border: 1px solid #ccc;">
+    <button onclick="handleSearch()" class="search-btn">Search</button>
+    <button onclick="clearSearch()" class="clear-btn">Clear</button>
+  </div>
+
+
+
+
+
+
+  <div class="cursor" id="cursor"></div>
+
+  <div class="header">⚙ Product Admin</div>
+
+  <div class="form">
+    <input id="brand" placeholder="BrandName">
+    <input id="price" placeholder="Price">
+    <input id="category" placeholder="Category">
+    <div class="inventory-entry" style="display: flex; gap: 10px; margin-bottom: 10px;">
+      <input type="text" id="size" placeholder="Size" style="flex: 2;">
+      <input type="number" id="quantity" placeholder="Quantity" style="flex: 1;">
+      <button type="button" onClick="addInventoryPair()" style="background: #6c5ce7; color: white; border: none;
+    border-radius: 5px; cursor: pointer; padding: 15px">Add Size/Qty</button>
+    </div>
+    <div id="inventoryPreview" style="color: #6c5ce7; font-size: 13px; margin-bottom: 15px; background:
+   #e49597; padding: 20px; border-radius: 10px; border: 1px; color: #444;">
+      No Size Added Yet.
+    </div>
+    <input id="colour" placeholder="Colour">
+    <input id="modelName" placeholder="Model Name">
+    <input id="imageFiles" name="imageFiles" type="file" multiple accept="image/*">
+    <div id="imagePreview" style="display:flex; gap:10px; flex-wrap:wrap; width:100%;"></div>
+    <input id="description" placeholder="Description">
+    <button onclick="addProduct()">Add</button>
+
+  </div>
+
+  <div id="table" class="table"></div>
+
+  <script>
+    const API = "http://localhost:8080/api";
+    let selectedImageUrls = [];
+
+    const imageFilesInput = document.getElementById("imageFiles");
+    const imagePreview = document.getElementById("imagePreview");
+
+    imageFilesInput.addEventListener("change", handleImageSelection);
+
+    async function handleImageSelection(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) {
+        selectedImageUrls = [];
+        renderImagePreview(selectedImageUrls);
+        return;
+      }
+
+      selectedImageUrls = await readFilesAsDataUrls(files);
+      console.log("Selected image URLs:", selectedImageUrls);
+      renderImagePreview(selectedImageUrls);
+    }
+
+    function readFilesAsDataUrls(files) {
+      return Promise.all(Array.from(files).map(file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      })));
+    }
+
+    function renderImagePreview(urls) {
+      imagePreview.innerHTML = urls.map(url => `<img src="${url}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid #ccc;" />`).join("");
+    }
+
+    /* CURSOR */
+    const cursor = document.getElementById("cursor");
+    document.addEventListener("mousemove", e => {
+      cursor.style.left = e.clientX + "px";
+      cursor.style.top = e.clientY + "px";
+    });
+
+    /* LOAD */
+    async function loadProducts() {
+      const res = await fetch(API + "/shoes/all");
+      const data = await res.json();
+
+      const table = document.getElementById("table");
+
+      table.innerHTML = data.map(p => {
+        const inventoryHtml = Object.entries(p.inventory || {}).map(([size, qty]) => `
+          <div class="stock-item" style="display: flex; gap: 5px;">
+            <span style="width: 50px;">Size ${size}:</span>
+            <input type="number" value="${qty}" style="width: 50px" onChange="handleStockUpdate(${p.id}, '${size}', this.value)">
+          </div>
+        `).join("");
+        return `
+  
+    <div class="row">
+      <input value="${p.brand}" onchange="handleUpdate(${p.id}, 'brand', this.value)">
+      <input value="${p.price}" onchange="handleUpdate(${p.id}, 'price', this.value)">
+      <input value="${p.category}" onchange="handleUpdate(${p.id}, 'category', this.value)">
+      <div class="inventory-box" style="background:#f9f9f9;" padding: 5px; border: 1px solid #eee;>${inventoryHtml}</div>
+      <button onclick ="addNewSizePrompt(${p.id})" style="font-size: 12px">+ Add Size</button>
+        
+      <input value="${p.colour}" onchange="handleUpdate(${p.id}, 'colour', this.value)">
+      <input value="${p.modelName}" onchange="handleUpdate(${p.id}, 'modelName', this.value)">
+      <input value="${Array.isArray(p.imageUrls) ? p.imageUrls.join(', ') : p.imageUrls}" onchange="handleUpdate(${p.id}, 'imageUrls', this.value)">
+      <input value="${p.description}" onchange="handleUpdate(${p.id}, 'description', this.value)">
+      <div>PID${p.id}</div>
+      <div class="actions">
+        <button onclick="handleUpdate(${p.id}, 'brand', this.parentElement.parentElement.querySelector('input:nth-child(1)').value)">Update</button>
+        <button onclick="deleteProduct(${p.id})">Delete</button>
+      </div>
+
+    </div>
+  `;
+        }).join("");
+    }
+
+    /* SEARCH */
+    async function handleSearch() {
+      const query = document.getElementById("searchInput").value;
+
+      try {
+        const response = await fetch(`${API}/shoes/search?query=${encodeURIComponent(query)}`);
+        const filteredShoes = await response.json();
+        console.log(filteredShoes);
+        updateTable(filteredShoes);
+      } catch (error) {
+        console.error("Error fetching filtered shoes:", error);
+      }
+    }
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      loadProducts();
+    }
+
+    function updateTable(shoes) {
+      const table = document.getElementById("table");
+      table.innerHTML = shoes.map(p => { 
+          const inventoryHtml = Object.entries(p.inventory || {}).map(([size, qty]) => `
+          <div class="stock-item" style="display: flex; gap: 5px;" margin-bottom;2px;">
+            <small>Size ${size}:</small>
+            <input type="number" style="width: 50px" value="${qty}" onchange="handleStockUpdate(${p.id}, '${size}', this.value)">
+            </div>
+          `).join("");
+          return `
+"
+
+    <div class="row">
+      <input value="${p.brand}" onchange="handleUpdate(${p.id}, 'brand', this.value)">
+      <input value="${p.price}" onchange="handleUpdate(${p.id}, 'price', this.value)">
+      <input value="${p.category}" onchange="handleUpdate(${p.id}, 'category', this.value)">
+      <div class="inventory-box" style="background:#f9f9f9;" padding: 5px; border: 1px solid #eee;>${inventoryHtml}</div>
+      <button onclick ="addNewSizePrompt(${p.id})" style="font-size: 12px">+ Add Size</button>
+
+      <input value="${p.colour}" onchange="handleUpdate(${p.id}, 'colour', this.value)">
+      <input value="${p.modelName}" onchange="handleUpdate(${p.id}, 'modelName', this.value)">
+      <input value="${Array.isArray(p.imageUrls) ? p.imageUrls.join(', ') : p.imageUrls}" onchange="handleUpdate(${p.id}, 'imageUrls', this.value)">
+      <input value="${p.description}" onchange="handleUpdate(${p.id}, 'description', this.value)">
+      <div>PID${p.id}</div>
+      <div class="actions">
+        <button onclick="handleUpdate(${p.id}, 'brand', this.parentElement.parentElement.querySelector('input:nth-child(1)').value)">Update</button>
+        <button onclick="deleteProduct(${p.id})">Delete</button>
+      </div>
+
+    </div>
+  `;
+        }).join("");
+    }
+  
+
+  let currentInventory = {};
+  function addInventoryPair() {
+    const sizeVal = document.getElementById("size").value.trim();
+    const qtyVal = parseInt(document.getElementById("quantity").value);
+
+    if (sizeVal && !isNaN(qtyVal)) {
+      currentInventory[sizeVal] = qtyVal;
+      const preview = document.getElementById("inventoryPreview");
+      preview.innerHTML = Object.entries(currentInventory)
+        .map(([s, q]) => `<span>Size ${s}: ${q}</span>`)
+        .join(" | ");
+
+      document.getElementById("size").value = "";
+      document.getElementById("quantity").value = "";
+    } else {
+      alert("Please enter a valid size and quantity.");
+    }
+  }
+
+
+
+
+
+    /* ADD */
+
+    async function addProduct() {
+      const brand = document.getElementById("brand").value;
+      const price = document.getElementById("price").value;
+      const category = document.getElementById("category").value;
+      const size = document.getElementById("size").value;
+      const colour = document.getElementById("colour").value;
+      const modelName = document.getElementById("modelName").value;
+      const description = document.getElementById("description").value;
+      const inventory = currentInventory;
+      const inventoryKeys = Object.keys(inventory);
+      const effectiveSize = size || (inventoryKeys.length > 0 ? inventoryKeys[0] : "");
+
+      if (!brand || !price || !category || !colour || !modelName || !effectiveSize) {
+        alert("Please fill in all required fields, including a size or inventory entry.");
+        return;
+      }
+
+      const newShoe = {
+        brand,
+        price: parseFloat(price),
+        category,
+        size: effectiveSize,
+        colour,
+        modelName,
+        imageUrls: selectedImageUrls,
+        description,
+        inventory
+      };
+
+      console.log("Submitting new shoe:", newShoe);
+
+      const response = await fetch(API + "/shoes/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newShoe)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Add shoe request failed:", response.status, errorText);
+        alert("Failed to add product. Check console for details.");
+        return;
+      }
+
+      imageFilesInput.value = "";
+      selectedImageUrls = [];
+      imagePreview.innerHTML = "";
+      currentInventory = {};
+      document.getElementById("inventoryPreview").innerHTML = "No Size Added Yet.";
+      document.getElementById("size").value = "";
+      document.getElementById("quantity").value = "";
+      alert("Product added successfully.");
+      loadProducts();
+    }
+
+    async function handleStockUpdate(id, size, value) {
+      const updatedData = {
+        inventory: { [size]: parseInt(value) }
+      };
+      try {
+        const response = await fetch(API + `/shoes/update/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedData)
+        });
+        if (!response.ok) throw new Error("Update failed");
+        console.log(`Stock updated for PID ${id}`);
+      } catch (err) {
+        alert("Failed to update stock: " + err.message);
+      }
+    }
+
+    function addNewSizePrompt(id) {
+      const size = prompt("Enter new size:");
+      const qty = prompt("Enter quantity:");
+      if (size && qty) {
+        handleStockUpdate(id, size, qty).then(() => loadProducts());
+      }
+    }
+
+    //update logic
+    async function handleUpdate(id, field, value) {
+      console.log(`Updating product ${id}: setting ${field} to ${value}`);
+      const updatedValue = field === "price" ? parseFloat(value) : field === "imageUrls" ? value.split(',').map(s => s.trim()) : value;
+      const updatedData = { [field]: updatedValue };
+      try {
+        const response = await fetch(API + `/shoes/update/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedData)
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errorText}`);
+        }
+        console.log(`Product ${id} updated successfully`);
+        alert("Product updated successfully.");
+
+      } catch (err) {
+        console.error(`Error updating product ${id}:`, err);
+        alert("Failed to update product. " + err.message);
+      }
+
+
+    }
+
+    /* DELETE */
+    async function deleteProduct(id) {
+      try {
+        const response = await fetch(API + `/shoes/delete/${id}`, { method: "DELETE" });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errorText}`);
+        }
+        alert("Product deleted successfully.");
+        await loadProducts();
+      } catch (err) {
+        console.error(`Error deleting product ${id}:`, err);
+        alert("Failed to delete product. " + err.message);
+      }
+    }
+
+
+    loadProducts();
+  </script>
+
+</body>
+
+</html>

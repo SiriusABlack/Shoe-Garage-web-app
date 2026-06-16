@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Luxury Transaction</title>
+
+<link rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  overflow-x:hidden;
+  min-height:100vh;
+  color:#0f172a;
+
+  background:
+  linear-gradient(
+  135deg,
+  #f8fbff 0%,
+  #dbeafe 35%,
+  #eef2ff 65%,
+  #ffffff 100%);
+}
+
+/* ================= BACKGROUND LIGHTS ================= */
+
+.light{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(120px);
+  z-index:-1;
+  animation:float 10s infinite alternate;
+}
+
+.light1{
+  width:420px;
+  height:420px;
+  background:#60a5fa;
+  opacity:0.45;
+  top:-120px;
+  left:-100px;
+}
+
+.light2{
+  width:420px;
+  height:420px;
+  background:#c084fc;
+  opacity:0.35;
+  right:-120px;
+  bottom:-120px;
+}
+
+.light3{
+  width:300px;
+  height:300px;
+  background:#67e8f9;
+  opacity:0.28;
+  top:40%;
+  left:45%;
+}
+
+@keyframes float{
+
+  from{
+    transform:
+    translateY(-25px)
+    translateX(-20px);
+  }
+
+  to{
+    transform:
+    translateY(35px)
+    translateX(30px);
+  }
+}
+
+/* ================= CURSOR ================= */
+
+.cursor{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#2563eb;
+  position:fixed;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:multiply;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+  width:100%;
+  padding:28px 70px;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  background:rgba(255,255,255,0.45);
+
+  backdrop-filter:blur(20px);
+
+  border-bottom:
+  1px solid rgba(255,255,255,0.55);
+
+  box-shadow:
+  0 10px 40px rgba(37,99,235,0.06);
+}
+
+.logo{
+  font-size:36px;
+  font-weight:800;
+
+  background:
+  linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.nav-right{
+  display:flex;
+  gap:18px;
+}
+
+.nav-btn{
+  width:52px;
+  height:52px;
+  border:none;
+  border-radius:50%;
+  cursor:pointer;
+
+  background:
+  rgba(255,255,255,0.75);
+
+  color:#2563eb;
+
+  transition:0.35s;
+
+  box-shadow:
+  0 10px 30px rgba(0,0,0,0.05);
+}
+
+.nav-btn:hover{
+
+  transform:
+  translateY(-5px)
+  scale(1.05);
+
+  background:white;
+
+  box-shadow:
+  0 0 30px rgba(96,165,250,0.18);
+}
+
+/* ================= PAGE ================= */
+
+.page{
+  padding:70px;
+}
+
+.title{
+  font-size:74px;
+  font-weight:800;
+  line-height:1;
+}
+
+.gradient{
+  background:
+  linear-gradient(
+  90deg,
+  #2563eb,
+  #9333ea);
+
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.subtitle{
+  margin-top:25px;
+  color:#64748b;
+  font-size:18px;
+  max-width:700px;
+  line-height:1.8;
+}
+
+/* ================= LAYOUT ================= */
+
+.layout{
+  margin-top:70px;
+
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+
+  gap:35px;
+}
+
+/* ================= GLASS ================= */
+
+.glass{
+  background:
+  rgba(255,255,255,0.55);
+
+  border:
+  1px solid rgba(255,255,255,0.7);
+
+  backdrop-filter:blur(22px);
+
+  border-radius:34px;
+
+  box-shadow:
+  0 18px 50px rgba(37,99,235,0.08);
+}
+
+/* ================= PAYMENT ================= */
+
+.payment{
+  padding:40px;
+}
+
+.section-title{
+  font-size:34px;
+  font-weight:700;
+}
+
+/* ================= METHODS ================= */
+
+.methods{
+  margin-top:35px;
+
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+
+  gap:18px;
+}
+
+.method{
+  position:relative;
+
+  padding:25px;
+
+  border-radius:24px;
+
+  background:
+  rgba(255,255,255,0.62);
+
+  text-align:center;
+
+  cursor:pointer;
+
+  overflow:hidden;
+
+  transition:0.4s;
+}
+
+.method::before{
+  content:"";
+
+  position:absolute;
+
+  width:180px;
+  height:180px;
+
+  border-radius:50%;
+
+  background:
+  rgba(96,165,250,0.12);
+
+  top:-60px;
+  left:-40px;
+
+  filter:blur(45px);
+}
+
+.method:hover,
+.method.active{
+
+  transform:
+  translateY(-8px)
+  scale(1.03);
+
+  background:
+  linear-gradient(
+  135deg,
+  rgba(255,255,255,0.88),
+  rgba(255,255,255,0.72));
+
+  box-shadow:
+  0 0 35px rgba(96,165,250,0.14);
+}
+
+.method-icon{
+  font-size:38px;
+  position:relative;
+  z-index:2;
+}
+
+.method-name{
+  margin-top:15px;
+  font-weight:600;
+  position:relative;
+  z-index:2;
+}
+
+/* ================= FORM ================= */
+
+.form{
+  margin-top:40px;
+}
+
+.input-group{
+  margin-bottom:25px;
+}
+
+.input-group label{
+  display:block;
+  margin-bottom:12px;
+  color:#64748b;
+}
+
+.input{
+  width:100%;
+
+  padding:18px 22px;
+
+  border:none;
+  outline:none;
+
+  border-radius:20px;
+
+  background:
+  rgba(255,255,255,0.7);
+
+  color:#0f172a;
+
+  border:
+  1px solid rgba(148,163,184,0.15);
+
+  transition:0.35s;
+}
+
+.input::placeholder{
+  color:#94a3b8;
+}
+
+.input:focus{
+
+  background:white;
+
+  box-shadow:
+  0 0 30px rgba(96,165,250,0.18);
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+/* ================= BUTTON ================= */
+
+.pay-btn{
+  width:100%;
+  margin-top:20px;
+
+  padding:22px;
+
+  border:none;
+  border-radius:24px;
+
+  cursor:pointer;
+
+  position:relative;
+  overflow:hidden;
+
+  background:
+  linear-gradient(
+  90deg,
+  #3b82f6,
+  #8b5cf6);
+
+  color:white;
+
+  font-size:18px;
+  font-weight:700;
+
+  box-shadow:
+  0 18px 40px rgba(59,130,246,0.18);
+
+  transition:0.35s;
+}
+
+.pay-btn:hover{
+
+  transform:
+  translateY(-6px)
+  scale(1.02);
+
+  box-shadow:
+  0 0 45px rgba(96,165,250,0.22),
+  0 0 60px rgba(139,92,246,0.14);
+}
+
+.pay-btn::before{
+  content:"";
+
+  position:absolute;
+
+  width:250%;
+  height:250%;
+
+  background:
+  conic-gradient(
+  from 0deg,
+  rgba(255,255,255,0),
+  rgba(255,255,255,0.28),
+  rgba(255,255,255,0));
+
+  top:-75%;
+  left:-75%;
+
+  animation:spin 4s linear infinite;
+}
+
+@keyframes spin{
+
+  100%{
+    transform:rotate(360deg);
+  }
+}
+
+.pay-btn span{
+  position:relative;
+  z-index:2;
+}
+
+/* ================= SUMMARY ================= */
+
+.summary{
+  padding:40px;
+  position:sticky;
+  top:40px;
+  height:fit-content;
+}
+
+.product{
+  margin-top:30px;
+
+  position:relative;
+
+  display:flex;
+  gap:20px;
+  align-items:center;
+
+  padding:24px;
+
+  border-radius:24px;
+
+  background:
+  rgba(255,255,255,0.6);
+
+  border:
+  1px solid rgba(255,255,255,0.7);
+
+  overflow:hidden;
+
+  transition:0.4s;
+}
+
+.product::before{
+  content:"";
+
+  position:absolute;
+
+  width:180px;
+  height:180px;
+
+  border-radius:50%;
+
+  background:
+  radial-gradient(
+  circle,
+  rgba(255,255,255,0.95),
+  transparent);
+
+  top:-40px;
+  right:-30px;
+
+  filter:blur(30px);
+
+  opacity:0.7;
+}
+
+.product:hover{
+
+  transform:translateX(8px);
+
+  box-shadow:
+  0 0 35px rgba(96,165,250,0.12);
+}
+
+.product img{
+  width:150px;
+
+  transform:rotate(-16deg);
+
+  filter:
+  drop-shadow(
+  0 25px 30px rgba(0,0,0,0.2));
+
+  animation:shoeFloat 4s infinite ease-in-out;
+}
+
+@keyframes shoeFloat{
+
+  0%{
+    transform:
+    rotate(-16deg)
+    translateY(0px);
+  }
+
+  50%{
+    transform:
+    rotate(-10deg)
+    translateY(-15px);
+  }
+
+  100%{
+    transform:
+    rotate(-16deg)
+    translateY(0px);
+  }
+}
+
+.product-info h2{
+  font-size:28px;
+}
+
+.product-info p{
+  margin-top:10px;
+  color:#64748b;
+}
+
+.product-price{
+  margin-top:14px;
+
+  font-size:28px;
+  font-weight:700;
+
+  color:#2563eb;
+
+  text-shadow:
+  0 0 18px rgba(96,165,250,0.16);
+}
+
+/* ================= PRICE ================= */
+
+.price-box{
+  margin-top:35px;
+
+  display:flex;
+  flex-direction:column;
+
+  gap:22px;
+}
+
+.line{
+  display:flex;
+  justify-content:space-between;
+
+  color:#64748b;
+}
+
+.total{
+  margin-top:20px;
+
+  padding-top:22px;
+
+  border-top:
+  1px solid rgba(203,213,225,0.6);
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.total h2{
+  font-size:32px;
+}
+
+.total-price{
+  font-size:40px;
+  font-weight:800;
+
+  color:#2563eb;
+
+  text-shadow:
+  0 0 18px rgba(96,165,250,0.16);
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1100px){
+
+  .layout{
+    grid-template-columns:1fr;
+  }
+}
+
+/* ================= CONFIRMATION ================= */
+.confirm-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,0.45);
+  z-index:10000;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.confirm-overlay.open{
+  display:flex;
+}
+.confirm-card{
+  max-width:440px;
+  width:100%;
+  background:white;
+  border-radius:28px;
+  padding:36px;
+  box-shadow:0 25px 80px rgba(37,99,235,0.2);
+  text-align:center;
+}
+.confirm-card h2{
+  font-size:1.5rem;
+  margin-bottom:12px;
+  color:#15803d;
+}
+.confirm-card p{
+  color:#64748b;
+  line-height:1.7;
+  margin:8px 0;
+}
+.confirm-actions{
+  margin-top:24px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.confirm-actions a{
+  display:block;
+  padding:14px;
+  border-radius:16px;
+  text-decoration:none;
+  font-weight:600;
+}
+.confirm-actions .primary{
+  background:linear-gradient(90deg,#2563eb,#9333ea);
+  color:white;
+}
+.confirm-actions .secondary{
+  background:#f1f5f9;
+  color:#0f172a;
+}
+
+@media(max-width:850px){
+
+  .navbar{
+    padding:22px 20px;
+  }
+
+  .page{
+    padding:40px 20px;
+  }
+
+  .title{
+    font-size:46px;
+  }
+
+  .methods{
+    grid-template-columns:1fr;
+  }
+
+  .row{
+    grid-template-columns:1fr;
+  }
+
+  .product{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="cursor"
+id="cursor"></div>
+
+<div class="light light1"></div>
+<div class="light light2"></div>
+<div class="light light3"></div>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+  <div class="logo">
+    NOVA PAY
+  </div>
+
+  <div class="nav-right">
+
+    <button class="nav-btn">
+      🔔
+    </button>
+
+    <button class="nav-btn">
+      👤
+    </button>
+
+  </div>
+
+</nav>
+
+<!-- ================= PAGE ================= -->
+
+<section class="page">
+
+  <div class="title">
+
+    Smart
+    <span class="gradient">
+      Transaction
+    </span>
+
+  </div>
+
+  <div class="subtitle">
+
+    Elegant futuristic payment experience
+    with soft lighting, premium interaction,
+    cinematic floating effects and dynamic motion.
+
+  </div>
+
+  <!-- ================= LAYOUT ================= -->
+
+  <div class="layout">
+
+    <!-- ================= PAYMENT ================= -->
+
+    <div class="glass payment">
+
+      <div class="section-title">
+        Payment Method
+      </div>
+
+      <div class="methods" id="methodPicker">
+
+        <div class="method active" data-method="CARD" role="button" tabindex="0">
+          <div class="method-icon">💳</div>
+          <div class="method-name">Card</div>
+        </div>
+
+        <div class="method" data-method="UPI" role="button" tabindex="0">
+          <div class="method-icon">📱</div>
+          <div class="method-name">UPI</div>
+        </div>
+
+        <div class="method" data-method="COD" role="button" tabindex="0">
+          <div class="method-icon">💵</div>
+          <div class="method-name">Cash on delivery</div>
+        </div>
+
+      </div>
+
+      <!-- ================= FORM ================= -->
+
+      <div class="form">
+
+        <div id="panelCard" class="pay-panel">
+          <div class="input-group">
+            <label for="cardHolder">Card Holder</label>
+            <input id="cardHolder" class="input" type="text" placeholder="John Carter" autocomplete="cc-name">
+          </div>
+          <div class="input-group">
+            <label for="cardNumber">Card Number</label>
+            <input id="cardNumber" class="input" type="text" placeholder="1234 5678 9876 5432" autocomplete="cc-number">
+          </div>
+          <div class="row">
+            <div class="input-group">
+              <label for="cardExpiry">Expiry</label>
+              <input id="cardExpiry" class="input" type="text" placeholder="08/29" autocomplete="cc-exp">
+            </div>
+            <div class="input-group">
+              <label for="cardCvv">CVV</label>
+              <input id="cardCvv" class="input" type="password" placeholder="***" autocomplete="cc-csc">
+            </div>
+          </div>
+        </div>
+
+        <div id="panelUpi" class="pay-panel" style="display:none;">
+          <div class="input-group">
+            <label for="upiId">UPI ID</label>
+            <input id="upiId" class="input" type="text" placeholder="you@okicici">
+          </div>
+          <p style="margin-top:8px;color:#64748b;font-size:14px;">Use any valid UPI handle. This demo only records your choice.</p>
+        </div>
+
+        <div id="panelCod" class="pay-panel" style="display:none;">
+          <p style="color:#334155;line-height:1.7;">Pay with cash when the order is delivered. No card or UPI is charged now.</p>
+        </div>
+
+        <button type="button" class="pay-btn" id="completePayBtn">
+          <span>Complete Payment</span>
+        </button>
+        <p id="payMsg" style="margin-top:14px;font-size:14px;color:#64748b;"></p>
+
+      </div>
+
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+
+    <div class="glass summary">
+
+      <div class="section-title">
+        Order Summary
+      </div>
+
+      <p id="txnStatus" style="margin-top:12px;color:#64748b;font-size:14px;"></p>
+
+      <div id="txnLines" class="price-box" style="margin-top:20px;">
+      </div>
+
+      <div class="total">
+
+        <h2>Total</h2>
+
+        <div class="total-price" id="txnTotal">
+          ₹—
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<div id="confirmOverlay" class="confirm-overlay" aria-hidden="true">
+  <div class="confirm-card">
+    <h2>Payment successful</h2>
+    <p id="confirmLead">Your order is confirmed.</p>
+    <p id="confirmDetail" style="font-size:15px;"></p>
+    <div class="confirm-actions">
+      <a id="confirmAccount" class="primary" th:href="@{/user/account}">Go to my account</a>
+      <a id="confirmShop" class="secondary" th:href="@{/products}">Continue shopping</a>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* ================= CURSOR ================= */
+
+const cursor=
+document.getElementById("cursor");
+
+let mouseX=0;
+let mouseY=0;
+
+let currentX=0;
+let currentY=0;
+
+document.addEventListener(
+"mousemove",
+e=>{
+
+  mouseX=e.clientX;
+  mouseY=e.clientY;
+});
+
+function animateCursor(){
+
+  currentX+=(mouseX-currentX)*0.14;
+  currentY+=(mouseY-currentY)*0.14;
+
+  cursor.style.left=
+  currentX+"px";
+
+  cursor.style.top=
+  currentY+"px";
+
+  requestAnimationFrame(
+  animateCursor);
+}
+
+animateCursor();
+
+/* ================= MAGNETIC EFFECT ================= */
+
+document.querySelectorAll(
+"button,.method"
+).forEach(el=>{
+
+  el.addEventListener(
+  "mousemove",
+  e=>{
+
+    const rect=
+    el.getBoundingClientRect();
+
+    const x=
+    e.clientX-rect.left
+    -rect.width/2;
+
+    const y=
+    e.clientY-rect.top
+    -rect.height/2;
+
+    el.style.transform=
+    `translate(${x*0.12}px,
+    ${y*0.12}px)
+    scale(1.03)`;
+  });
+
+  el.addEventListener(
+  "mouseleave",
+  ()=>{
+
+    el.style.transform=
+    "translate(0,0)";
+  });
+});
+
+/* ================= ACTIVE PAYMENT ================= */
+
+function syncPaymentPanels() {
+  const active = document.querySelector(".method.active");
+  const code = active ? active.getAttribute("data-method") : "CARD";
+  document.getElementById("panelCard").style.display = code === "CARD" ? "block" : "none";
+  document.getElementById("panelUpi").style.display = code === "UPI" ? "block" : "none";
+  document.getElementById("panelCod").style.display = code === "COD" ? "block" : "none";
+}
+
+const methods = document.querySelectorAll(".method");
+methods.forEach(method => {
+  method.addEventListener("click", () => {
+    methods.forEach(m => m.classList.remove("active"));
+    method.classList.add("active");
+    syncPaymentPanels();
+  });
+});
+syncPaymentPanels();
+
+/* ================= REVEAL ================= */
+
+const revealEls=
+document.querySelectorAll(
+".payment,.summary"
+);
+
+revealEls.forEach((el,index)=>{
+
+  el.style.opacity="0";
+
+  el.style.transform=
+  "translateY(80px)";
+
+  el.style.transition=
+  `0.8s ease ${index*0.15}s`;
+});
+
+function reveal(){
+
+  revealEls.forEach(el=>{
+
+    const top=
+    el.getBoundingClientRect().top;
+
+    if(top<window.innerHeight-50){
+
+      el.style.opacity="1";
+
+      el.style.transform=
+      "translateY(0px)";
+    }
+  });
+}
+
+window.addEventListener(
+"scroll",
+reveal);
+
+reveal();
+
+(function () {
+  const API = '/api';
+  const params = new URLSearchParams(window.location.search);
+  const orderId = params.get('orderId');
+  const statusEl = document.getElementById('txnStatus');
+  const linesEl = document.getElementById('txnLines');
+  const totalEl = document.getElementById('txnTotal');
+  const btn = document.getElementById('completePayBtn');
+  const msg = document.getElementById('payMsg');
+  const overlay = document.getElementById('confirmOverlay');
+  let lastSummary = null;
+
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+
+  function selectedMethod() {
+    const m = document.querySelector('.method.active');
+    return m ? (m.getAttribute('data-method') || 'CARD') : 'CARD';
+  }
+
+  function validateBeforePay() {
+    const code = selectedMethod();
+    if (code === 'CARD') {
+      const h = document.getElementById('cardHolder').value.trim();
+      const n = document.getElementById('cardNumber').value.trim();
+      const e = document.getElementById('cardExpiry').value.trim();
+      const c = document.getElementById('cardCvv').value.trim();
+      if (!h || !n || !e || !c) {
+        alert('Please fill in all card fields.');
+        return false;
+      }
+    }
+    if (code === 'UPI') {
+      const u = document.getElementById('upiId').value.trim();
+      if (!u || u.indexOf('@') < 1) {
+        alert('Enter a valid UPI ID (e.g. name@bank).');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async function load() {
+    if (!orderId) {
+      statusEl.textContent = 'Missing order id in URL.';
+      btn.disabled = true;
+      return;
+    }
+    statusEl.textContent = 'Loading order…';
+    const res = await fetch(API + '/orders/' + encodeURIComponent(orderId) + '/summary', { credentials: 'same-origin' });
+    let data;
+    try { data = await res.json(); } catch (_) { data = null; }
+    if (!res.ok) {
+      statusEl.textContent = (data && data.error) ? data.error : ('Could not load order (' + res.status + ')');
+      btn.disabled = true;
+      return;
+    }
+    lastSummary = data;
+    statusEl.textContent = 'Payment status: ' + (data.paymentStatus || '—');
+    const items = data.items || [];
+    linesEl.innerHTML = items.map(function (it) {
+      return '<div class="line"><span>' + escapeHtml(it.modelName) + ' × ' + it.quantity + '</span><span>₹' + it.lineTotal + '</span></div>';
+    }).join('');
+    totalEl.textContent = '₹' + (data.totalAmount != null ? data.totalAmount : '—');
+    if (data.paymentStatus === 'COMPLETED') {
+      btn.disabled = true;
+      msg.textContent = 'This order is already paid.';
+    }
+  }
+
+  function showConfirmation(paymentMethod) {
+    const detail = document.getElementById('confirmDetail');
+    const total = lastSummary && lastSummary.totalAmount != null ? lastSummary.totalAmount : '—';
+    detail.innerHTML =
+      'Order <strong>#' + escapeHtml(orderId) + '</strong><br>' +
+      'Amount: <strong>₹' + escapeHtml(total) + '</strong><br>' +
+      'Paid with: <strong>' + escapeHtml(paymentMethod) + '</strong>';
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  btn.addEventListener('click', async function () {
+    if (!orderId) return;
+    if (!validateBeforePay()) return;
+    msg.textContent = '';
+    btn.disabled = true;
+    const method = selectedMethod();
+    const url = API + '/orders/' + encodeURIComponent(orderId) + '/payment/complete?paymentMethod=' + encodeURIComponent(method);
+    const res = await fetch(url, { method: 'POST', credentials: 'same-origin' });
+    let data;
+    try { data = await res.json(); } catch (_) { data = null; }
+    if (!res.ok) {
+      msg.textContent = (data && data.error) ? data.error : 'Payment failed';
+      btn.disabled = false;
+      return;
+    }
+    const pm = (data && data.paymentMethod) ? data.paymentMethod : method;
+    msg.textContent = 'Payment completed.';
+    msg.style.color = '#16a34a';
+    statusEl.textContent = 'Payment status: COMPLETED';
+    showConfirmation(pm);
+  });
+
+  load();
+})();
+
+</script>
+
+</body>
+</html>

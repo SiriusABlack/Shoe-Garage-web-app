@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validate order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; margin: 0; min-height: 100vh; background: linear-gradient(120deg, #f8fafc, #dbeafe); color: #0f172a; }
+    header { padding: 20px 48px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); }
+    .logo { font-weight: 800; background: linear-gradient(90deg, #2563eb, #9333ea); -webkit-background-clip: text; color: transparent; font-size: 1.25rem; }
+    main { max-width: 900px; margin: 40px auto; padding: 0 24px; }
+    .card { background: rgba(255,255,255,0.85); border-radius: 20px; padding: 28px; margin-bottom: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    .muted { color: #64748b; font-size: 0.95rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #e2e8f0; }
+    .row-error { color: #dc2626; font-size: 0.9rem; }
+    .total { display: flex; justify-content: space-between; font-size: 1.35rem; font-weight: 700; margin-top: 20px; color: #2563eb; }
+    button.primary { width: 100%; margin-top: 24px; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(90deg, #2563eb, #9333ea); color: white; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    #msg { margin-top: 12px; font-size: 0.95rem; }
+    #msg.error { color: #dc2626; }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Garage — Review order</div>
+    <nav><a href="/cart">Cart</a> · <a href="/products">Shop</a></nav>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Validate your order</h1>
+      <p class="muted">Confirm items and sizes before we place the order. The amount charged matches the server total (product prices only; shipping and tax can be added later in your flow).</p>
+      <div id="empty" style="display:none;">
+        <p>Your cart is empty. <a href="/products">Browse products</a></p>
+      </div>
+      <div id="content" style="display:none;">
+        <table>
+          <thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit</th><th>Line</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="rowIssues" class="row-error"></p>
+        <div class="total"><span>Subtotal (charged)</span><span id="grand">₹0</span></div>
+        <button type="button" class="primary" id="confirmBtn">Confirm &amp; place order</button>
+        <p id="msg"></p>
+      </div>
+    </div>
+  </main>
+  <script>
+    const API = '/api';
+
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem('cart') || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function normalizeItem(raw) {
+      const id = raw.id != null ? raw.id : raw.productId;
+      return {
+        id,
+        modelName: raw.modelName || 'Product',
+        size: raw.size || null,
+        quantity: Math.max(1, parseInt(raw.quantity, 10) || 1),
+        price: Number(raw.price) || 0,
+      };
+    }
+
+    function render() {
+      const raw = loadCart().map(normalizeItem);
+      const empty = document.getElementById('empty');
+      const content = document.getElementById('content');
+      if (!raw.length) {
+        empty.style.display = 'block';
+        return;
+      }
+      content.style.display = 'block';
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = '';
+      let sub = 0;
+      const issues = [];
+      raw.forEach((item, idx) => {
+        const line = item.price * item.quantity;
+        sub += line;
+        if (!item.id) issues.push('Row ' + (idx + 1) + ': missing product id');
+        if (!item.size) issues.push('Row ' + (idx + 1) + ': select a size (update cart from product page)');
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + escapeHtml(item.modelName) + '</td>' +
+          '<td>' + escapeHtml(item.size || '—') + '</td>' +
+          '<td>' + item.quantity + '</td>' +
+          '<td>₹' + item.price + '</td>' +
+          '<td>₹' + line + '</td>';
+        tbody.appendChild(tr);
+      });
+      document.getElementById('grand').textContent = '₹' + sub;
+      document.getElementById('rowIssues').textContent = issues.join('. ');
+      window.__cartPayload = raw;
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', async () => {
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      msg.className = '';
+      const items = window.__cartPayload || [];
+      const bodyItems = [];
+      for (const c of items) {
+        if (!c.id || !c.size) {
+          msg.textContent = 'Every item needs a product id and size. Open the product, pick a size, and add to cart again.';
+          msg.className = 'error';
+          return;
+        }
+        bodyItems.push({ shoeId: c.id, size: c.size, quantity: c.quantity });
+      }
+      const res = await fetch(API + '/orders/place?paymentMethod=CARD', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ items: bodyItems }),
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (_) { data = { error: text }; }
+      if (!res.ok) {
+        msg.textContent = data.error || ('Failed: ' + res.status);
+        msg.className = 'error';
+        return;
+      }
+      localStorage.removeItem('cart');
+      window.location.href = '/orders/processing?orderId=' + encodeURIComponent(data.orderId);
+    });
+
+    render();
+  </script>
+</body>
+</html>
